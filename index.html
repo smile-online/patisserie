@@ -647,6 +647,29 @@
   .stepper button{ border:none; background:transparent; width: 32px; height: 34px; font-size: 18px; font-weight:800; color: var(--teal-deep); cursor:pointer; font-family:'Tajawal'; }
   .stepper span{ font-weight:800; color: var(--teal-deep); min-width: 20px; text-align:center; }
   .menu-row{ align-items:center; }
+  .offers-section{ padding:18px 0 6px; }
+  .offers-h{ font-size:22px; color:#00404A; margin:0 0 10px; }
+  .offers-track{ display:flex; gap:12px; overflow-x:auto; padding:4px 2px 12px; scroll-snap-type:x mandatory; }
+  .offer-card{ flex:0 0 min(78%, 300px); scroll-snap-align:start; background:linear-gradient(135deg,#00404A,#0b5a63); color:#fff; border-radius:18px; padding:14px 16px; cursor:pointer; position:relative; overflow:hidden; border:0; text-align:right; font:inherit; }
+  .offer-card::after{ content:''; position:absolute; inset-inline-start:-30px; bottom:-30px; width:110px; height:110px; border-radius:50%; background:rgba(201,162,75,.25); }
+  .offer-card b{ display:block; font-size:17px; margin-bottom:4px; }
+  .offer-card span{ display:block; font-size:13.5px; opacity:.92; line-height:1.6; }
+  .offer-card i{ font-style:normal; display:inline-block; margin-top:8px; background:#C9A24B; color:#00404A; font-weight:900; font-size:12.5px; padding:3px 10px; border-radius:999px; }
+  .offer-card em{ font-style:normal; display:inline-block; margin-top:8px; margin-inline-start:6px; font-size:12px; opacity:.85; }
+  .offer-tag{ position:absolute; top:10px; inset-inline-end:10px; z-index:3; background:#d7263d; color:#fff; font-weight:900; font-size:12.5px; padding:4px 10px; border-radius:999px; box-shadow:0 6px 14px -6px rgba(215,38,61,.7); pointer-events:none; }
+  .menu-row .offer-tag{ position:static; display:inline-block; margin-inline-start:6px; font-size:11px; padding:2px 8px; vertical-align:middle; box-shadow:none; }
+  .product-card{ position:relative; }
+  .cart-item-old{ text-decoration:line-through; color:#9aa7a5; font-size:12.5px; margin-inline-end:6px; }
+  .cart-item-offer{ font-size:12px; font-weight:800; color:#d7263d; }
+  .cart-disc .ln{ display:flex; justify-content:space-between; gap:8px; font-size:13.5px; }
+  .cart-disc .nudge{ display:block; font-size:13px; color:#7a5800; margin-top:4px; }
+  .coupon-row{ display:flex; gap:8px; margin:0 0 6px; }
+  .coupon-row[hidden]{ display:none; }
+  .coupon-row input{ flex:1; padding:10px 12px; border-radius:10px; border:1.5px dashed #C9A24B; font:inherit; font-size:14.5px; text-transform:uppercase; }
+  .coupon-row button{ border:0; border-radius:10px; padding:0 16px; background:#00404A; color:#fff; font:inherit; font-weight:800; cursor:pointer; }
+  .coupon-msg{ font-size:13px; margin:0 0 8px; min-height:0; }
+  .coupon-msg.ok{ color:#1f6b40; } .coupon-msg.err{ color:#a3271b; }
+  .zone-out{ background:#fdecea; color:#a3271b; border:1px solid #f3b8b1; border-radius:12px; padding:12px 14px; font-weight:900; font-size:15px; text-align:center; }
   .dlv-seg{ display:flex; gap:6px; background:#f6efdf; padding:4px; border-radius:12px; }
   .dlv-seg button{ flex:1; border:0; background:transparent; padding:10px 6px; border-radius:9px; font:inherit; font-weight:800; font-size:14px; color:#5b7370; cursor:pointer; }
   .dlv-seg button.on{ background:#00404A; color:#fff; box-shadow:0 4px 12px -6px rgba(0,64,74,.6); }
@@ -1126,6 +1149,13 @@
       <button class="navpill" onclick="goTo('branches')">📍 الفروع</button>
       <button class="navpill" id="favPill" onclick="showFavorites()">🤍 المفضلة</button>
     </div>
+  </div>
+</section>
+
+<section class="offers-section home-block" id="offers-strip" hidden>
+  <div class="wrap">
+    <h2 class="offers-h">🔥 العروض</h2>
+    <div class="offers-track" id="offers-track"></div>
   </div>
 </section>
 
@@ -2618,6 +2648,8 @@
     <div id="cart-items"></div>
     <div class="cart-total"><span>الإجمالي</span><span id="cart-total">0 ج.م.</span></div>
     <div class="cart-disc" id="cart-disc" hidden></div>
+    <div class="coupon-row" id="coupon-row" hidden><input id="coupon-in" placeholder="عندك كوبون؟ اكتبه هنا" autocomplete="off" dir="auto"><button type="button" id="coupon-btn">تطبيق</button></div>
+    <div class="coupon-msg" id="coupon-msg"></div>
     <div class="cart-notes">
       <div>1- يتم إضافة خدمة التوصيل من خلال متلقي الطلب</div>
       <div>2- في حالة عدم توفر منتج سوف يتم التواصل معك</div>
@@ -2848,13 +2880,15 @@
       var box=document.getElementById('cart-items');
       if(!cart.length){ box.innerHTML='<div class="cart-empty">السلة فاضية — دوس "+ أضف" جنب أي صنف عشان تبدأ طلبك</div>'; }
       else{
+        var DR={kind:''}; try{ DR=discCalc((document.getElementById('f-phone')||{}).value); }catch(e){}
         box.innerHTML=cart.map(function(i,idx){
           var bl=BLOCKED[i.key] ? '<div class="cart-item-off">مش متاح دلوقتي في فرع '+esc(BLOCK_BR)+' — شيله عشان تقدر تبعت الطلب <button data-rm="'+idx+'">شيله ✕</button></div>' : '';
-          return '<div class="cart-item'+(bl?' blocked':'')+'">'+bl+'<div class="cart-item-top"><div><div class="cart-item-name">'+esc(i.name)+'</div>'+
+          var ofl=(DR.kind==='items' && DR.lines[i.key]) ? DR.lines[i.key] : null;
+          return '<div class="cart-item'+(bl?' blocked':'')+'">'+bl+'<div class="cart-item-top"><div><div class="cart-item-name">'+esc(i.name)+(ofl?' <span class="cart-item-offer">🔥 '+esc(ofl.name)+'</span>':'')+'</div>'+
             '<div class="cart-item-size">'+(label(i)?esc(label(i))+' — ':'')+money(i.price)+'</div>'+
             '</div><button class="cart-item-rm" data-rm="'+idx+'">حذف ✕</button></div>'+
             '<div class="cart-item-bottom"><div class="qty"><button data-inc="'+idx+'">+</button><span>'+i.qty+'</span><button data-dec="'+idx+'">−</button></div>'+
-            '<span class="cart-item-total">'+money(i.price*i.qty)+'</span></div></div>';
+            '<span class="cart-item-total">'+(ofl?'<span class="cart-item-old">'+money(i.price*i.qty)+'</span>'+money(i.price*i.qty-ofl.amt):money(i.price*i.qty))+'</span></div></div>';
         }).join('');
       }
       document.getElementById('cart-total').textContent=money(total());
@@ -3124,7 +3158,7 @@
         .then(function(j){ if(j && j.ok) FIRST[p]=!!j.first; }).catch(function(){}).then(function(){ delete FIRSTP[p]; discRender(); });
     }
     function waitFirst(p){ return Promise.race([checkFirst(p), new Promise(function(r){ setTimeout(r, 6000); })]); }
-    function discAmt(p){
+    function firstAmt(p){
       var D=DLV.disc||{}; p=normPhone(p);
       if(!D.on || !RELAY || FIRST[p]!==true) return 0;
       var base=total(); if(base < (+D.min||0)) return 0;
@@ -3132,15 +3166,185 @@
     }
     function discRender(){
       var el=document.getElementById('cart-disc'); if(!el) return;
-      var D=DLV.disc||{}, p=normPhone((document.getElementById('f-phone')||{}).value), valid=/^01[0125]\d{8}$/.test(p);
-      if(!D.on || !RELAY || !cart.length || (valid && FIRST[p]===false)){ el.hidden=true; return; }
-      var a=discAmt(p), cap=(+D.max?' (بحد أقصى '+money(+D.max)+')':''), mn=(+D.min?' — للطلبات من '+money(+D.min):'');
-      el.hidden=false; el.className='cart-disc'+(a?'':' tease');
-      if(a) el.innerHTML='🎉 خصم أول طلب '+D.pct+'%: −'+money(a)+'<b>الإجمالي بعد الخصم: '+money(total()-a)+'</b>';
-      else if(valid && FIRST[p]===true) el.textContent='🎁 أول طلب ليك عليه خصم '+D.pct+'%'+cap+' لو الطلب '+money(+D.min||0)+' أو أكتر';
-      else el.textContent='🎁 خصم '+D.pct+'% على أول طلب من الموقع'+cap+mn+' — اكتب رقم تليفونك';
+      var p=normPhone((document.getElementById('f-phone')||{}).value), valid=/^01[0125]\d{8}$/.test(p), D=DLV.disc||{};
+      var R=discCalc(p), h='';
+      couponUI();
+      if(!cart.length){ el.hidden=true; return; }
+      if(R.amt) h+='<div class="ln"><span>🎉 '+esc(R.label)+'</span><span>−'+money(R.amt)+'</span></div>';
+      R.extras.forEach(function(x){ h+='<div class="ln"><span>'+esc(x)+'</span><span></span></div>'; });
+      if(R.amt) h+='<b>الإجمالي بعد الخصم: '+money(total()-R.amt)+'</b>';
+      if(R.nudge) h+='<span class="nudge">💡 '+esc(R.nudge)+'</span>';
+      if(!R.amt && !R.menu && D.on && RELAY && !(valid && FIRST[p]===false)){
+        var cap=(+D.max?' (بحد أقصى '+money(+D.max)+')':''), mn=(+D.min?' — للطلبات من '+money(+D.min):'');
+        if(valid && FIRST[p]===true) h+='<span class="nudge">🎁 أول طلب ليك عليه خصم '+D.pct+'%'+cap+' لو الطلب '+money(+D.min||0)+' أو أكتر</span>';
+        else if(!valid) h+='<span class="nudge">🎁 خصم '+D.pct+'% على أول طلب من الموقع'+cap+mn+' — اكتب رقم تليفونك</span>';
+      }
+      el.hidden=!h; el.className='cart-disc'+(R.amt||R.extras.length?'':' tease'); el.innerHTML=h;
     }
     (function(){ var ph=document.getElementById('f-phone'); if(!ph) return; var tm; ph.addEventListener('input', function(){ clearTimeout(tm); tm=setTimeout(function(){ checkFirst(ph.value).then(discRender); discRender(); }, 400); }); })();
+
+    // ================= العروض =================
+    // كل الأنواع: pct / amt / price (على الأصناف) · bxgy (اشتري X وخد Y) · bundle (كومبو) · spend (اطلب بـ X وخد خصم) · code (كوبون) · gift (هدية) · freedel (توصيل مجاني)
+    // القاعدة: خصم واحد بس — لو فيه عرض على المنيو كله ياخده، غير كده الأكبر (عروض الأصناف / اطلب بـ X / الكوبون / أول طلب). الهدية والتوصيل المجاني بيتجمعوا لو «stack».
+    var OFFERS=[], COUPON=load('smile_coupon')||'', CUSED={};
+    var ITEM_T={pct:1, amt:1, price:1, bxgy:1, bundle:1};
+    function offActive(o, now){
+      if(!o || o.on===false) return false;
+      now=now||new Date(); var d=ymd(now);
+      if(o.from && d<o.from) return false; if(o.to && d>o.to) return false;
+      if(o.days && o.days.length && o.days.indexOf(now.getDay())<0) return false;
+      var hf=hm(o.hFrom), ht=hm(o.hTo);
+      if(hf!=null && ht!=null && hf!==ht){ var m=now.getHours()*60+now.getMinutes(); if(ht>hf ? (m<hf || m>=ht) : (m<hf && m>=ht)) return false; }
+      return true;
+    }
+    function offMatch(o, i){
+      var t=o.target||{};
+      if(o.sizes && o.sizes.length && o.sizes.indexOf(i.size||'')<0) return false;
+      if(t.all) return true;
+      if(t.items && t.items.indexOf(i.name)>-1) return true;
+      if(t.secs && t.secs.length){ var sid=secOfName(i.name); if(sid && t.secs.indexOf(sid)>-1) return true; }
+      return false;
+    }
+    function offVal(o, base){ var v=+o.value||0, a=o.unit==='amt' ? v : base*v/100; if(+o.max) a=Math.min(a, +o.max); return Math.max(0, Math.min(base, Math.round(a))); }
+    function offDesc(o){
+      var v=+o.value||0, mn=+o.min ? ' للطلبات من '+money(+o.min) : '';
+      var on=(o.target&&o.target.all)?'على المنيو كله':'';
+      switch(o.type){
+        case 'pct': return 'خصم '+v+'% '+on+mn;
+        case 'amt': return 'خصم '+money(v)+' على القطعة'+mn;
+        case 'price': return 'السعر بقى '+money(v)+mn;
+        case 'bxgy': return 'اشتري '+(+o.buy||1)+' وخد '+(+o.get||1)+((+o.pct||100)>=100?' ببلاش':' بخصم '+(+o.pct)+'%');
+        case 'bundle': return (o.bundle||[]).map(function(b){ return (b.qty>1?b.qty+' ':'')+b.name+(b.size?' ('+b.size+')':''); }).join(' + ')+' بـ '+money(+o.value||0);
+        case 'spend': return 'اطلب بـ '+money(+o.min||0)+' أو أكتر وخد خصم '+(o.unit==='amt'?money(v):v+'%');
+        case 'code': return 'كوبون '+(o.code||'')+': خصم '+(o.unit==='amt'?money(v):v+'%')+mn;
+        case 'gift': return '🎁 '+(o.gift||'هدية')+' مع أي طلب'+(+o.min?' من '+money(+o.min):'');
+        case 'freedel': return '🛵 توصيل مجاني'+(+o.min?' للطلبات من '+money(+o.min):'');
+      }
+      return '';
+    }
+    function offTag(o){
+      var v=+o.value||0;
+      return {pct:'خصم '+v+'%', amt:'خصم '+v+' ج', price:'عرض', bxgy:(+o.pct||100)>=100 ? (+o.buy||1)+'+'+(+o.get||1) : 'عرض', bundle:'كومبو'}[o.type]||'';
+    }
+    // عروض الأصناف: كل سطر ياخد أحسن عرض ليه
+    function itemOffers(now, sub){
+      var act=OFFERS.filter(function(o){ return ITEM_T[o.type] && offActive(o, now) && sub >= (+o.min||0); });
+      var lines={}, tot=0, names=[], menu=false;
+      var add=function(k, a, o){ if(a<=0) return; lines[k]=lines[k]||{amt:0, name:o.name}; lines[k].amt+=a; tot+=a; if(names.indexOf(o.name)<0) names.push(o.name); };
+      // 1) خصم على القطعة
+      cart.forEach(function(i){
+        var best=0, bo=null;
+        act.forEach(function(o){ if(!(o.type in {pct:1,amt:1,price:1}) || !offMatch(o,i)) return;
+          var v=+o.value||0, u = o.type==='pct' ? i.price*Math.min(100,v)/100 : o.type==='amt' ? Math.min(i.price, v) : Math.max(0, i.price-v);
+          if(u>best){ best=u; bo=o; } });
+        if(bo){ add(i.key, Math.round(best*i.qty), bo); if(bo.target && bo.target.all && bo.type!=='price') menu=true; }
+      });
+      // 2) اشتري X وخد Y
+      act.filter(function(o){ return o.type==='bxgy'; }).forEach(function(o){
+        var X=Math.max(1,+o.buy||1), Y=Math.max(1,+o.get||1), P=Math.min(100, +o.pct||100), units=[];
+        cart.forEach(function(i){ if(!lines[i.key] && offMatch(o,i)) for(var q=0;q<i.qty;q++) units.push({k:i.key, p:i.price}); });
+        units.sort(function(a,b){ return b.p-a.p; });
+        for(var g=0; g+X+Y<=units.length; g+=X+Y){ for(var y=0;y<Y;y++){ var u=units[g+X+y]; add(u.k, Math.round(u.p*P/100), o); } }
+      });
+      // 3) الكومبو
+      act.filter(function(o){ return o.type==='bundle' && (o.bundle||[]).length; }).forEach(function(o){
+        var parts=o.bundle.map(function(b){ var ls=cart.filter(function(i){ return !lines[i.key] && i.name===b.name && (!b.size || i.size===b.size); }); return {b:b, ls:ls, n:ls.reduce(function(s,i){ return s+i.qty; },0)}; });
+        var sets=Math.min.apply(null, parts.map(function(x){ return Math.floor(x.n/Math.max(1,+x.b.qty||1)); }));
+        if(!sets) return;
+        var reg=parts.reduce(function(s,x){ return s+(x.ls[0].price*Math.max(1,+x.b.qty||1)); },0), save=reg-(+o.value||0);
+        if(save>0) add(parts[0].ls[0].key, Math.round(save*sets), o);
+      });
+      return {amt:tot, lines:lines, label:names.join(' + '), menu:menu};
+    }
+    function couponOffer(){ var c=String(COUPON||'').trim().toUpperCase(); if(!c) return null; return OFFERS.filter(function(o){ return o.type==='code' && String(o.code||'').toUpperCase()===c; })[0]||null; }
+    function discCalc(p, now){
+      now=now||new Date(); p=normPhone(p);
+      var sub=total(), R={amt:0, label:'', kind:'', lines:{}, extras:[], nudge:'', menu:false, offer:''};
+      if(!cart.length) return R;
+      var IO=itemOffers(now, sub), cands=[];
+      if(IO.amt) cands.push({amt:IO.amt, label:'عرض: '+IO.label, kind:'items', lines:IO.lines, offer:IO.label});
+      if(!IO.menu){
+        OFFERS.filter(function(o){ return o.type==='spend' && offActive(o,now) && sub>=(+o.min||0); }).forEach(function(o){ cands.push({amt:offVal(o, sub), label:o.name||offDesc(o), kind:'spend', offer:o.name}); });
+        var co=couponOffer();
+        if(co && offActive(co,now) && sub>=(+co.min||0) && !(co.once && CUSED[co.code+'|'+p])){
+          var t=co.target||{}, base = (t.all || !((t.secs&&t.secs.length)||(t.items&&t.items.length))) ? sub : cart.filter(function(i){ return offMatch(co,i); }).reduce(function(s,i){ return s+i.price*i.qty; },0);
+          var ca=offVal(co, base); if(ca) cands.push({amt:ca, label:'كوبون '+co.code+(co.name?' — '+co.name:''), kind:'code', offer:'كوبون '+co.code});
+        }
+        var fa=firstAmt(p); if(fa) cands.push({amt:fa, label:'خصم أول طلب '+(DLV.disc.pct)+'%', kind:'first', offer:'خصم أول طلب'});
+      }
+      var best=cands.sort(function(a,b){ return b.amt-a.amt; })[0];
+      if(best){ R.amt=best.amt; R.label=best.label; R.kind=best.kind; R.lines=best.lines||{}; R.offer=best.offer; }
+      R.menu=IO.menu;
+      // الهدية والتوصيل المجاني
+      OFFERS.filter(function(o){ return (o.type==='gift'||o.type==='freedel') && offActive(o,now); }).forEach(function(o){
+        if(sub < (+o.min||0)) return;
+        if(!o.stack && R.amt) return;
+        R.extras.push(o.type==='gift' ? '🎁 هدية: '+(o.gift||o.name) : '🛵 توصيل مجاني'+(o.name?' — '+o.name:''));
+      });
+      // تشجيع: «زوّد X وخد …»
+      var gaps=OFFERS.filter(function(o){ return (o.type==='spend'||o.type==='gift'||o.type==='freedel') && offActive(o,now) && +o.min>sub && (+o.min-sub)<= Math.max(150, (+o.min)*0.4); })
+        .sort(function(a,b){ return a.min-b.min; });
+      if(gaps.length){ var g=gaps[0]; R.nudge='زوّد '+money(+g.min-sub)+' وخد '+(g.type==='spend' ? 'خصم '+(g.unit==='amt'?money(+g.value):(+g.value)+'%') : g.type==='gift' ? (g.gift||'هدية') : 'توصيل مجاني'); }
+      return R;
+    }
+    function discAmt(p){ return discCalc(p).amt; }
+    // الكوبون
+    function couponUI(){
+      var row=document.getElementById('coupon-row'); if(!row) return;
+      var any=OFFERS.some(function(o){ return o.type==='code' && offActive(o); });
+      row.hidden=!any || !cart.length;
+      var inp=document.getElementById('coupon-in'); if(inp && document.activeElement!==inp && COUPON && !inp.value) inp.value=COUPON;
+    }
+    function applyCoupon(){
+      var inp=document.getElementById('coupon-in'), msg=document.getElementById('coupon-msg'), c=inp.value.trim().toUpperCase();
+      msg.className='coupon-msg';
+      if(!c){ COUPON=''; save('smile_coupon',''); msg.textContent=''; discRender(); return; }
+      COUPON=c; save('smile_coupon', c);
+      var o=couponOffer();
+      if(!o || !offActive(o)){ msg.className='coupon-msg err'; msg.textContent='الكوبون ده مش شغال.'; discRender(); return; }
+      var sub=total(); if(sub < (+o.min||0)){ msg.className='coupon-msg err'; msg.textContent='الكوبون ده للطلبات من '+money(+o.min)+' أو أكتر.'; discRender(); return; }
+      var p=normPhone((document.getElementById('f-phone')||{}).value);
+      var done=function(){ var R=discCalc(p); msg.className='coupon-msg '+(R.kind==='code'?'ok':'err'); msg.textContent = R.kind==='code' ? '✓ الكوبون اتطبق' : (o.once && CUSED[o.code+'|'+p]) ? 'الرقم ده استخدم الكوبون قبل كده.' : 'عندك خصم أكبر من الكوبون — هتاخد الأكبر بس.'; discRender(); };
+      if(o.once){
+        if(!/^01[0125]\d{8}$/.test(p)){ msg.className='coupon-msg err'; msg.textContent='اكتب رقم تليفونك الأول (الكوبون مرة واحدة لكل رقم).'; return; }
+        checkCoupon(o.code, p).then(done);
+      } else done();
+    }
+    function checkCoupon(code, p){
+      if(!RELAY || !code || !p) return Promise.resolve();
+      var k=code+'|'+p; if(k in CUSED) return Promise.resolve();
+      return fetch(RELAY+'?a=coupon&c='+encodeURIComponent(code)+'&p='+encodeURIComponent(p)).then(function(r){ return r.json(); }).then(function(j){ if(j && j.ok) CUSED[k]=!!j.used; }).catch(function(){});
+    }
+    (function(){ var b=document.getElementById('coupon-btn'), i=document.getElementById('coupon-in'); if(b) b.addEventListener('click', applyCoupon); if(i) i.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); applyCoupon(); } }); })();
+    // شريط العروض + علامات على المنتجات
+    function offersPaint(){
+      var now=new Date(), act=OFFERS.filter(function(o){ return offActive(o, now) && o.show!==false; });
+      var strip=document.getElementById('offers-strip'), tr=document.getElementById('offers-track');
+      if(strip && tr){
+        strip.hidden=!act.length;
+        tr.innerHTML=act.map(function(o,k){
+          var dt=o.to ? 'لحد '+o.to.slice(8)+'/'+(+o.to.slice(5,7)) : '';
+          return '<button type="button" class="offer-card" data-ok="'+k+'"><b>'+esc(o.name||offTag(o))+'</b><span>'+esc(offDesc(o))+'</span>'+(o.type==='code'?'<i>الكود: '+esc(o.code)+'</i>':(ITEM_T[o.type]?'<i>اطلب دلوقتي ←</i>':''))+(dt?'<em>'+dt+'</em>':'')+'</button>';
+        }).join('');
+        tr.onclick=function(e){ var b=e.target.closest('[data-ok]'); if(!b) return; var o=act[+b.getAttribute('data-ok')], t=o.target||{}, sid='', nm='';
+          if(o.type==='bundle' && o.bundle && o.bundle[0]) nm=o.bundle[0].name; else if(t.items && t.items.length) nm=t.items[0];
+          sid = nm ? secOfName(nm) : (t.secs && t.secs[0]) || '';
+          if(o.type==='code'){ openCart(); var ci=document.getElementById('coupon-in'); if(ci){ ci.value=o.code; } return; }
+          if(!sid){ var cg=document.getElementById('categories'); if(cg) cg.scrollIntoView({behavior:'smooth'}); return; }
+          if(window.goTo) goTo(sid);
+          if(nm) setTimeout(function(){ var el=null; try{ el=rawCard(nm)||menuRowByName(nm); }catch(err){} if(el && el.scrollIntoView){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); }, 1600); } }, 350);
+        };
+      }
+      document.querySelectorAll('.offer-tag').forEach(function(x){ x.remove(); });
+      act.filter(function(o){ return ITEM_T[o.type] && !(o.target && o.target.all); }).forEach(function(o){
+        var tag=offTag(o), els=[], t=o.target||{};
+        (t.secs||[]).forEach(function(id){ var sec=document.getElementById(id); if(sec) sec.querySelectorAll('.product-card, .menu-row').forEach(function(e){ els.push(e); }); });
+        (o.type==='bundle' ? (o.bundle||[]).map(function(b){ return b.name; }) : (t.items||[])).forEach(function(n){ var e=null; try{ e=rawCard(n)||menuRowByName(n); }catch(err){} if(e) els.push(e); });
+        els.forEach(function(e){ if(e.querySelector(':scope > .offer-tag, .menu-name .offer-tag')) return; var sp=document.createElement('span'); sp.className='offer-tag'; sp.textContent=tag;
+          if(e.classList.contains('menu-row')){ var mn=e.querySelector('.menu-name'); if(mn) mn.appendChild(sp); } else e.appendChild(sp); });
+      });
+    }
+    setInterval(function(){ offersPaint(); try{ discRender(); }catch(e){} }, 5*60000);
 
     // ---- حجز التورت: العميل بيسيب رقمه والفرع هو اللي بيكلّمه ----
     function preSecOf(el){ var sec=el && el.closest && el.closest('.product-section'); return sec && PRE_SECS[sec.id] ? sec.id : ''; }
@@ -3198,7 +3402,7 @@
           name:v['f-name'], phone:phone, gov:v['f-gov'], city:v['f-city'],
           address:v['f-address']+' — عقار '+v['f-building']+' · دور '+v['f-floor']+' · شقة '+v['f-apt'],
           location:v['f-location'], notes:v['f-notes'], device: deviceInfo()+' · '+locInfo(v['f-location']), branch: nearest ? nearest.b.name.replace(/^فرع\s*/,'') : 'لم يتحدد',
-          deliver:(dlvValue()||{}).txt||'', deliverAt:(dlvValue()||{}).at||'', deliverDay:(dlvValue()||{}).day||'', pay:PAY, discount:discAmt(phone),
+          deliver:(dlvValue()||{}).txt||'', deliverAt:(dlvValue()||{}).at||'', deliverDay:(dlvValue()||{}).day||'', pay:PAY, discount:discAmt(phone), offer:(function(){ var R=discCalc(phone); return [R.amt?R.offer:''].concat(R.extras).filter(Boolean).join(' · '); })(),
           items: cart.map(function(i){ return {name:i.name, size:i.size||'', flavor:i.flavor||'', qty:i.qty, price:i.price}; })
         }});
         var sent=false;
@@ -3249,14 +3453,38 @@
       var x=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLng/2)*Math.sin(dLng/2);
       return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
     }
+    // ---- نطاق التوصيل: الزون المرسومة ← المسافة من كل فرع ← المنطقة بالاسم ----
+    var ZONES=[], AREAS={}, ZSTATE={state:'', via:'', zone:''};
+    function inPoly(pt, poly){ var x=pt.lng, y=pt.lat, ins=false; for(var i=0, j=poly.length-1; i<poly.length; j=i++){ var xi=poly[i][1], yi=poly[i][0], xj=poly[j][1], yj=poly[j][0]; if(((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/((yj-yi)||1e-12)+xi)) ins=!ins; } return ins; }
+    function brByName(n){ var w=normBranch(n); return DELIVERY_BRANCHES.filter(function(b){ return normBranch(b.name)===w; })[0]||null; }
+    function zoneCheck(pos, gov, city){
+      var act=ZONES.filter(function(z){ return z.on!==false && z.poly && z.poly.length>2; });
+      if(pos){
+        if(act.length){
+          for(var i=0;i<act.length;i++){ if(inPoly(pos, act[i].poly)){ var b=brByName(act[i].branch); if(b) return {state:'in', via:'zone', zone:act[i].name, b:b, km:km(pos,b)}; } }
+          return {state:'out', via:'zone'};
+        }
+        if(DELIVERY_BRANCHES.some(function(b){ return +b.r>0; })){
+          var best=null; DELIVERY_BRANCHES.forEach(function(b){ var d=km(pos,b); if((+b.r>0 ? d<=+b.r : true) && (!best || d<best.km)) best={b:b, km:d}; });
+          return best ? {state:'in', via:'radius', b:best.b, km:best.km} : {state:'out', via:'radius'};
+        }
+        var nb=null; DELIVERY_BRANCHES.forEach(function(b){ var d=km(pos,b); if(!nb || d<nb.km) nb={b:b, km:d}; });
+        return {state:'in', via:'nearest', b:nb.b, km:nb.km};
+      }
+      if(gov && city && city!==OTHER){
+        var a=AREAS[gov+'|'+city];
+        if(a==='-') return {state:'out', via:'area'};
+        if(a){ var ab=brByName(a); if(ab) return {state:'in', via:'area', b:ab, km:0}; }
+      }
+      return {state:'', via:''};
+    }
     function updateZone(){
       var gov=document.getElementById('f-gov').value, box=document.getElementById('zone-box');
-      var pos=parseLatLng(document.getElementById('f-location').value);
-      nearest=null;
-      if(pos){
-        DELIVERY_BRANCHES.forEach(function(b){ var d=km(pos,b); if(!nearest || d<nearest.km) nearest={b:b, km:d}; });
-        if(!gov){ document.getElementById('f-gov').value=nearest.b.gov; gov=nearest.b.gov; fillCities(''); saveForm(); }
-      }
+      var pos=parseLatLng(document.getElementById('f-location').value), city=document.getElementById('f-city').value;
+      var Z=zoneCheck(pos, gov, city);
+      ZSTATE=Z; nearest = Z.b ? {b:Z.b, km:Z.km||0} : null;
+      if(pos && nearest && !gov){ document.getElementById('f-gov').value=nearest.b.gov; gov=nearest.b.gov; fillCities(''); saveForm(); }
+      if(Z.state==='out'){ box.innerHTML='<div class="zone-out">🚫 منطقتك خارج نطاق التوصيل</div>'; return; }
       var html='';
       // أقرب فرع والمسافة بيتحسبوا هنا ويتبعتوا في رسالة الواتساب للكول سنتر بس — مش بيظهروا للعميل
       if(!pos){
@@ -3343,7 +3571,7 @@
         var el=document.getElementById(f[0]);
         if(d[f[0]] && f[0]!=='f-notes' && f[0]!=='f-city') el.value=d[f[0]];
         var ev=el.tagName==='SELECT'?'change':'input';
-        el.addEventListener(ev, function(){ el.classList.remove('invalid'); if(f[0]==='f-gov') fillCities(''); if(f[0]==='f-location'){ stopRefine(); if(el.value!==LOC.url){ LOC.url=''; LOC.method='link'; locMetaSave(); } clearTimeout(resolveLink._t); resolveLink._t=setTimeout(function(){ resolveLink(el.value); }, 500); } saveForm(); if(f[0]==='f-gov'||f[0]==='f-location') updateZone(); });
+        el.addEventListener(ev, function(){ el.classList.remove('invalid'); if(f[0]==='f-gov') fillCities(''); if(f[0]==='f-location'){ stopRefine(); if(el.value!==LOC.url){ LOC.url=''; LOC.method='link'; locMetaSave(); } clearTimeout(resolveLink._t); resolveLink._t=setTimeout(function(){ resolveLink(el.value); }, 500); } saveForm(); if(f[0]==='f-gov'||f[0]==='f-location'||f[0]==='f-city') updateZone(); });
       });
       fillCities(d['f-city']||'');
       updateZone();
@@ -3369,6 +3597,8 @@
         missing.push(st0.days.length ? 'ميعاد التوصيل (اختار اليوم والساعة)' : 'ميعاد التوصيل — التوصيل مقفول الأيام الجاية');
       }
       if(!PAY){ document.getElementById('pay-box').classList.add('invalid'); missing.push('طريقة الدفع'); }
+      updateZone();
+      if(ZSTATE.state==='out'){ err.textContent='منطقتك خارج نطاق التوصيل'; err.style.display='block'; document.getElementById('zone-box').scrollIntoView({behavior:'smooth', block:'center'}); return; }
       if(v['f-phone'] && !/^01[0125]\d{8}$/.test(phone)){
         document.getElementById('f-phone').classList.add('invalid');
         missing.push('رقم تليفون صحيح (11 رقم يبدأ بـ 01)');
@@ -3386,7 +3616,8 @@
           if(!cart.length){ err.textContent='الأصناف اللي كانت في السلة نفذت دلوقتي — اختار غيرها.'; err.style.display='block'; return; }
           if(changed){ err.textContent='⚠️ فيه أسعار اتحدّثت من ساعة ما فتحت الموقع — راجع الإجمالي الجديد فوق ودوس تأكيد تاني.'; err.style.display='block'; document.getElementById('cart-total').scrollIntoView({block:'center',behavior:'smooth'}); return; }
           sb.disabled=true; sb.textContent='بنتأكد من توفر الأصناف...';
-          Promise.all([waitLoc(), waitFirst(phone)]).then(function(){ updateZone(); var dv=dlvValue(); if(dv && dv.future){ BLOCKED={}; return false; } return checkStock(); }).then(function(hit){
+          var co0=couponOffer();
+          Promise.all([waitLoc(), waitFirst(phone), (co0 && co0.once) ? Promise.race([checkCoupon(co0.code, phone), new Promise(function(r){ setTimeout(r,6000); })]) : 0]).then(function(){ updateZone(); var dv=dlvValue(); if(dv && dv.future){ BLOCKED={}; return false; } return checkStock(); }).then(function(hit){
             sb.disabled=!cart.length; setBtnLabel(); render();
             if(hit){
               err.textContent='⛔ فيه أصناف مش متاحة دلوقتي في أقرب فرع ليك ('+BLOCK_BR+') — شيلها من السلة (معلّمة بالأحمر فوق) وبعدين ابعت الطلب.'; err.style.display='block';
@@ -3415,17 +3646,19 @@
       L.push('اللوكيشن: '+v['f-location']);
       L.push('طريقة التحديد: '+locInfo(v['f-location']));
       L.push('الجهاز: '+deviceInfo());
-      L.push('أقرب فرع: '+(nearest ? nearest.b.name.replace(/^فرع\s*/,'')+' (حوالي '+nearest.km.toFixed(1)+' كم)' : 'لم يتحدد'));
+      L.push((ZSTATE.via==='zone'||ZSTATE.via==='area'||ZSTATE.via==='radius' ? 'الفرع المسؤول: ' : 'أقرب فرع: ')+(nearest ? nearest.b.name.replace(/^فرع\s*/,'')+(nearest.km?' (حوالي '+nearest.km.toFixed(1)+' كم)':'') : 'لم يتحدد')+(ZSTATE.zone?' — زون «'+ZSTATE.zone+'»':ZSTATE.via==='area'?' — حسب المنطقة':''));
       if(nearest && nearest.km>FAR_KM) L.push('*تنبيه:* العنوان بعيد عن أقرب فرع توصيل (أكتر من '+FAR_KM+' كم) — غالبًا برّه الزون');
       var nItems=cart.length;
       L.push('', '*الأصناف* — '+nItems+(nItems===1?' صنف':nItems===2?' صنفين':nItems<=10?' أصناف':' صنف'), LINE);
       cart.forEach(function(i,n){
-        L.push((n+1)+'. *'+i.name+'*'+(isSkipItem(i.name)?'  (حجز مسبق — يتأكد مع الفرع)':''));
+        var DRi=discCalc(phone), ofl=(DRi.kind==='items' && DRi.lines[i.key]) ? DRi.lines[i.key] : null;
+        L.push((n+1)+'. *'+i.name+'*'+(isSkipItem(i.name)?'  (حجز مسبق — يتأكد مع الفرع)':'')+(ofl?'  (عرض: '+ofl.name+' −'+money(ofl.amt)+')':''));
         L.push('      '+(label(i)?label(i)+'  |  ':'')+'العدد '+i.qty+'  |  '+money(i.price*i.qty));
       });
-      var DA=discAmt(phone);
-      if(DA) L.push(LINE, 'الإجمالي قبل الخصم: '+money(total()), '🎉 خصم أول طلب ('+DLV.disc.pct+'%): −'+money(DA), '*الإجمالي: '+money(total()-DA)+'*', '(من غير خدمة التوصيل)');
+      var DR=discCalc(phone), DA=DR.amt;
+      if(DA) L.push(LINE, 'الإجمالي قبل الخصم: '+money(total()), '🎉 '+DR.label+': −'+money(DA), '*الإجمالي: '+money(total()-DA)+'*', '(من غير خدمة التوصيل)');
       else L.push(LINE, '*الإجمالي: '+money(total())+'*', '(من غير خدمة التوصيل)');
+      DR.extras.forEach(function(x){ L.push(x); });
       L.push('', '*ملاحظات:* '+v['f-notes']);
       var waText=L.join('\n');
       var ORDERS_URL='';   // الطلبات بتروح واتساب
@@ -3710,10 +3943,13 @@
       try{
         if(Array.isArray(d.branches) && d.branches.length){
           var bl=d.branches.filter(function(b){ return b && b.name && b.on!==false && isFinite(+b.lat) && isFinite(+b.lng) && +b.lat>21 && +b.lat<32 && +b.lng>24 && +b.lng<37; })
-            .map(function(b){ return {name:'فرع '+String(b.name).replace(/^\s*فرع\s*/,''), gov:b.gov||'', lat:+b.lat, lng:+b.lng, dlv:b.dlv!==false}; });
+            .map(function(b){ return {name:'فرع '+String(b.name).replace(/^\s*فرع\s*/,''), gov:b.gov||'', lat:+b.lat, lng:+b.lng, dlv:b.dlv!==false, r:+b.r||0}; });
           var dl=bl.filter(function(b){ return b.dlv; });
-          if(dl.length){ DELIVERY_BRANCHES=dl; ALL_BRANCHES=bl; updateZone(); }
+          if(dl.length){ DELIVERY_BRANCHES=dl; ALL_BRANCHES=bl; }
         }
+        ZONES=Array.isArray(d.zones) ? d.zones.filter(function(z){ return z && Array.isArray(z.poly); }) : [];
+        AREAS=(d.areas && typeof d.areas==='object') ? d.areas : {};
+        updateZone();
       }catch(e){}
       try{
         var dc=(d.delivery && typeof d.delivery==='object') ? d.delivery : {};
@@ -3724,6 +3960,8 @@
         if(Array.isArray(dc.pay) && dc.pay.length) DLV.pay=dc.pay;
         if(dc.disc && typeof dc.disc==='object') DLV.disc={ on:dc.disc.on!==false, pct:+dc.disc.pct||0, max:+dc.disc.max||0, min:+dc.disc.min||0 };
         document.querySelectorAll('.dlv-hours').forEach(function(el){ el.textContent=dlvHoursTxt(); });
+        OFFERS=Array.isArray(d.offers) ? d.offers.filter(function(o){ return o && o.type; }) : [];
+        offersPaint();
         dlvRender(); payRender(); discRender();
       }catch(e){}
       Object.keys(LIVE).forEach(function(k){ delete LIVE[k]; });

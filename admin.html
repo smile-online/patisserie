@@ -378,6 +378,38 @@ div.theme-card{ cursor:pointer; }
 .nw-skip{ display:flex; gap:6px; align-items:center; font-size:12.5px; font-weight:700; color:var(--muted); cursor:pointer; }
 .nw-row.sub{ margin-inline-start:22px; } .nw-row[hidden]{ display:none !important; }
 .nw-stat{ font-size:13px; font-weight:700; color:#a87b12; } .nw-head.ok .nw-stat{ color:#1e8a4f; } .nw-head.ok .st{ color:#1e8a4f; }
+.z-tools{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+.z-wrap{ display:grid; grid-template-columns:2fr 1fr; gap:12px; }
+.z-map{ height:520px; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#eef3f2; }
+.z-list{ display:flex; flex-direction:column; gap:8px; max-height:520px; overflow:auto; }
+.z-row{ display:grid; grid-template-columns:14px 1fr; gap:6px 8px; align-items:center; border:1px solid var(--line); border-radius:12px; padding:8px; background:#fff; }
+.z-row.off{ opacity:.55; } .z-row.edit{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,162,75,.25); }
+.z-row .field{ padding:7px 10px; font-size:13.5px; } .z-row select, .z-row .z-acts, .z-row small{ grid-column:2; }
+.z-dot{ width:12px; height:12px; border-radius:50%; }
+.z-acts{ display:flex; gap:4px; align-items:center; flex-wrap:wrap; }
+.z-v{ background:#fff; border:3px solid #00404A; border-radius:50%; }
+.z-tip{ font-weight:800; font-size:11px; padding:1px 6px; }
+.z-rad{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; }
+.z-rad label{ display:flex; align-items:center; gap:6px; font-weight:700; color:var(--teal); font-size:13.5px; } .z-rad label span{ flex:1; } .z-rad .field{ width:80px; padding:7px 8px; }
+.z-areas{ display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:6px; }
+.z-areas label{ display:flex; align-items:center; gap:6px; font-size:13.5px; font-weight:700; color:var(--teal); border:1px solid var(--line); border-radius:10px; padding:4px 8px; background:#fff; }
+.z-areas label span{ flex:1; } .z-areas .field{ width:130px; padding:6px 8px; font-size:13px; }
+.z-areas label.in{ border-color:#9fd3b4; background:#f1faf4; } .z-areas label.out{ border-color:#f3b8b1; background:#fdf1ef; }
+@media (max-width:900px){ .z-wrap{ grid-template-columns:1fr; } .z-map{ height:380px; } }
+.off-card.dim{ opacity:.6; }
+.off-head{ display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap; }
+.off-head b{ font-size:17px; color:var(--teal); } .off-ty{ color:var(--muted); font-weight:700; }
+.off-st{ display:inline-block; font-size:12px; font-weight:900; padding:2px 10px; border-radius:999px; background:#eee; color:#666; }
+.off-st.ok{ background:#E3F4EA; color:#1e8a4f; } .off-st.wait{ background:#FFF3C4; color:#8a6200; }
+.off-acts{ display:flex; gap:6px; align-items:center; }
+.off-ed{ margin-top:14px; border-top:1px dashed var(--line); padding-top:12px; }
+.off-h{ font-size:14px; color:var(--teal); margin:14px 0 6px; } .off-h small{ color:var(--muted); font-weight:600; }
+.off-secs, .off-items{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.off-secs .chip input, .off-items .chip input{ margin:0 0 0 4px; }
+.off-items .field{ max-width:260px; padding:8px 12px; }
+.chip.on{ border-color:var(--teal); background:#E9F3F2; }
+.seg-r{ display:flex; gap:16px; margin-bottom:8px; font-weight:700; color:var(--teal); font-size:14px; }
+.off-bundle{ display:flex; flex-direction:column; gap:6px; } .bd-row{ display:grid; grid-template-columns:2fr 1fr 80px auto; gap:6px; }
 .br-list{ display:flex; flex-direction:column; gap:8px; }
 .br-row{ display:grid; grid-template-columns:1.2fr .8fr 1.5fr auto auto auto auto; gap:8px; align-items:center; background:var(--cream, #faf6ee); border:1px solid var(--line); border-radius:12px; padding:8px 10px; }
 .br-row.off{ opacity:.5; }
@@ -614,13 +646,15 @@ function cleanData(input, base) {
   Object.assign(out, cleanRelay(input, new Set([...names, ...seen])));
   out.delivery = cleanDelivery(input.delivery);
   out.branches = cleanBranches(input.branches);
+  out.offers = cleanOffers(input.offers);
+  out.zones = cleanZones(input.zones); out.areas = cleanAreas(input.areas);
   out.nawaqesSkip = {}; Object.keys(input.nawaqesSkip || {}).forEach(k => { if (sids.includes(k) && input.nawaqesSkip[k] === true) out.nawaqesSkip[k] = true; });
   { const sm = new Map(); out.sections.forEach(s => s.items.forEach(it => sm.set(it.name, s.id))); out.extras.forEach(x => sm.set(x.name, x.sid)); out.layout = cleanLayout(input.layout, new Set(sm.keys()), n => sm.get(n)); }
   out.images = {}; Object.keys(input.images || {}).forEach(n => { const p = input.images[n]; if ((names.has(n) || seen.has(n)) && /^uploads\/[\w-]+\.(jpe?g|png|webp)$/i.test(p)) out.images[n] = p; });
   return { data: out, err };
 }
 async function commitData(d, message, force) {
-  const out = { version: 2, rev: (orig && orig.rev || 0) + 1, updated: cairoNow(), theme: d.theme || 'default', announce: d.announce || { on: false, text: '', link: '' }, cats: d.cats || [], customThemes: d.customThemes || [], hero: d.hero || [], showcase: d.showcase || null, sections: d.sections, extras: d.extras || [], off: d.off || {}, images: d.images || {}, edits: d.edits || {}, layout: d.layout || {}, relay: d.relay || '', nawaqes: d.nawaqes || {}, nawaqesSkip: d.nawaqesSkip || {}, delivery: d.delivery || dlvDefault(), branches: cleanBranches(d.branches) };
+  const out = { version: 2, rev: (orig && orig.rev || 0) + 1, updated: cairoNow(), theme: d.theme || 'default', announce: d.announce || { on: false, text: '', link: '' }, cats: d.cats || [], customThemes: d.customThemes || [], hero: d.hero || [], showcase: d.showcase || null, sections: d.sections, extras: d.extras || [], off: d.off || {}, images: d.images || {}, edits: d.edits || {}, layout: d.layout || {}, relay: d.relay || '', nawaqes: d.nawaqes || {}, nawaqesSkip: d.nawaqesSkip || {}, delivery: d.delivery || dlvDefault(), branches: cleanBranches(d.branches), offers: cleanOffers(d.offers), zones: cleanZones(d.zones), areas: cleanAreas(d.areas) };
   let sha = fileSha;
   if (force) { const cur = await gh('/contents/prices.json?ref=' + encodeURIComponent(GH.branch)); if (cur.ok) { sha = cur.j.sha; out.rev = Math.max(out.rev, 1); } }
   const r = await gh('/contents/prices.json', { method: 'PUT', body: { message, content: b64enc(JSON.stringify(out, null, 1)), branch: GH.branch, ...(sha ? { sha } : {}) } });
@@ -743,6 +777,9 @@ function changes() {
   if ((draft.relay || '') !== (orig.relay || '')) out.look.push(draft.relay ? 'ربط سكريبت جوجل (النواقص وسجل الطلبات): شغال' : 'ربط سكريبت جوجل: اتقفل');
   { const a = draft.nawaqes || {}, b = orig.nawaqes || {}; const n = new Set([...Object.keys(a), ...Object.keys(b)]); let c = 0; n.forEach(k => { if (a[k] !== b[k]) c++; }); if (c) out.look.push('ربط أصناف النواقص: ' + c + ' تغيير'); }
   if (JSON.stringify(cleanDelivery(draft.delivery)) !== JSON.stringify(cleanDelivery(orig.delivery))) out.look.push('مواعيد التوصيل / طرق الدفع / خصم أول طلب');
+  { const a = cleanOffers(draft.offers), b = cleanOffers(orig.offers); if (JSON.stringify(a) !== JSON.stringify(b)) out.look.push('العروض: ' + (a.length ? a.map(o => o.name + (o.on ? '' : ' (موقوف)')).join('، ') : 'اتمسحت كلها')); }
+  if (JSON.stringify(cleanZones(draft.zones)) !== JSON.stringify(cleanZones(orig.zones))) out.look.push('زونات التوصيل المرسومة');
+  if (JSON.stringify(cleanAreas(draft.areas)) !== JSON.stringify(cleanAreas(orig.areas))) out.look.push('مناطق التوصيل (بالاسم)');
   if (JSON.stringify(cleanBranches(draft.branches)) !== JSON.stringify(cleanBranches(orig.branches))) out.look.push('فروع التوصيل وأماكنها');
   { const a = draft.nawaqesSkip || {}, b = orig.nawaqesSkip || { 'products-torte-preorder': true }; const n = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => !!a[k] !== !!b[k]); if (n.length) out.look.push('أقسام مش تبع النواقص: ' + n.map(k => secTitle(k) + (a[k] ? ' (اتضاف)' : ' (اتشال)')).join('، ')); }
   { const ne = editsDiff(); if (ne) out.look.push('تعديل مباشر على الموقع: ' + ne + ' تغيير (كلام/صور)'); }
@@ -805,8 +842,10 @@ function renderNav() {
     it('all', 'كل المنتجات', '▦', `<span class="ct">${P.length}</span>`) +
     it('soldout', 'نفذت الكمية', '⊘', soldOut ? `<span class="ct" style="background:#E0705E;color:#fff">${soldOut}</span>` : '') +
     it('front', 'واجهة الموقع', '▣') +
+    it('offers', 'العروض', '🏷️', (() => { const n = (draft.offers || []).filter(o => o.on).length; return n ? `<span class="ct" style="background:#d7263d;color:#fff">${n}</span>` : ''; })()) +
     it('delivery', 'التوصيل والدفع والخصم', '🛵') +
     it('branches', 'فروع التوصيل', '📍') +
+    it('zones', 'نطاق التوصيل (الزونات)', '🗺️') +
     it('nawaqes', 'ربط النواقص والطلبات', '⇄', !draft.relay ? '<span class="ct" style="background:var(--line-2)">جديد</span>' : (() => { const n = nwUnmapped(); return n ? `<span class="ct" style="background:#E0A23C;color:#fff" title="أصناف لسه مش مربوطة">${n}</span>` : ''; })()) +
     it('live', 'تعديل مباشر على الموقع', '✎', editsCount() ? `<span class="ct">${editsCount()}</span>` : '') +
     it('look', 'المظهر والمواسم', '🎨', draft.theme && draft.theme !== 'default' ? '<span class="ct" style="background:var(--gold);color:var(--deep)">' + (THEMES.find(t => t.id === draft.theme) || {}).em + '</span>' : '') +
@@ -836,7 +875,9 @@ function render() {
   if (route.v === 'live') return renderLive(v);
   if (route.v === 'nawaqes') return renderNawaqes(v);
   if (route.v === 'delivery') return renderDelivery(v);
+  if (route.v === 'offers') return renderOffers(v);
   if (route.v === 'branches') return renderBranches(v);
+  if (route.v === 'zones') return renderZones(v);
   if (route.v === 'arrange') return renderArrange(v);
   if (route.v === 'sec') {
     const s = allSecs().find(s => s.id === route.sid); if (!s) return go({ v: 'home' });
@@ -1486,6 +1527,7 @@ function fixLayout() { // بعد أي حذف أو نقل: نشيل الحاجا�
 }
 function renameInLayout(a, b) {
   const L = draft.layout; if (!L || a === b) return;
+  (draft.offers || []).forEach(o => { if (o.target) o.target.items = (o.target.items || []).map(n => n === a ? b : n); (o.bundle || []).forEach(x => { if (x.name === a) x.name = b; }); });
   if (draft.nawaqes) Object.keys(draft.nawaqes).forEach(k => { if (nwBase(k) === a) { draft.nawaqes[b + k.slice(a.length)] = draft.nawaqes[k]; delete draft.nawaqes[k]; } });
   if (L.hidden[a]) { L.hidden[b] = true; delete L.hidden[a]; }
   L.groups.forEach(g => { g.items = g.items.map(n => n === a ? b : n); if (g.img === a) g.img = b; });
@@ -1623,7 +1665,7 @@ const nA = s => String(s == null ? '' : s).replace(/[ً-ْٰـ]/g, '').replace(/
 const nBranch = s => nA(s).replace(/^فرع\s*/, '').split(' ').map(w => w.replace(/^ال(?=..)/, '')).join(' ');
 const SIZE_WORDS = /\b(مقاس|حجم|كيلو|نص|ربع|ك|قطعه|دسته|صغير|كبير|وسط|ميني)\b|\b\d+\b/g;
 let relayCache = null; // { at, products, branches, fetchedAt, url }
-let siteDelivery = [];
+let siteDelivery = [], siteCities = {};
 function cleanRelay(input, names) {
   const relay = typeof input.relay === 'string' && RELAY_RE.test(input.relay.trim()) ? input.relay.trim() : '';
   const nawaqes = {};
@@ -1708,6 +1750,229 @@ function nwSuggestSub(p, x, sys) {
   return '';
 }
 
+// ================= نطاق التوصيل: زونات مرسومة + مسافة + مناطق =================
+const ZCOLORS = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#42d4f4', '#f032e6', '#9A6324', '#800000', '#469990', '#000075', '#808000'];
+function cleanZones(x) {
+  if (!Array.isArray(x)) return [];
+  return x.slice(0, 80).map(z => ({ id: cleanTxt(z && z.id, 20) || ('z' + Math.random().toString(36).slice(2, 8)), name: cleanTxt(z && z.name, 60) || 'زون', branch: cleanTxt(String(z && z.branch || '').replace(/^\s*فرع\s*/, ''), 40), on: !(z && z.on === false),
+    poly: (Array.isArray(z && z.poly) ? z.poly : []).slice(0, 500).map(p => [Math.round(+p[0] * 1e6) / 1e6, Math.round(+p[1] * 1e6) / 1e6]).filter(p => p[0] > 21 && p[0] < 32 && p[1] > 24 && p[1] < 37) }))
+    .filter(z => z.poly.length > 2 || z._draft);
+}
+function cleanAreas(x) {
+  const out = {}; if (!x || typeof x !== 'object') return out;
+  Object.keys(x).slice(0, 600).forEach(k => { const v = cleanTxt(String(x[k] || '').replace(/^\s*فرع\s*/, ''), 40); if (/^[^|]{1,30}\|[^|]{1,60}$/.test(k) && v) out[k] = v; });
+  return out;
+}
+let LF = null;
+function loadLeaflet() {
+  if (window.L && window.L.map) return Promise.resolve(window.L);
+  if (LF) return LF;
+  return LF = new Promise((res, rej) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; js.onload = () => res(window.L); js.onerror = () => { LF = null; rej(new Error('الخريطة مش راضية تحمل — اتأكد من النت')); }; document.head.appendChild(js);
+  });
+}
+function parseKML(txt) {
+  const doc = new DOMParser().parseFromString(txt, 'text/xml'), out = [];
+  [...doc.getElementsByTagName('Placemark')].forEach(pm => {
+    const nm = (pm.getElementsByTagName('name')[0] || {}).textContent || 'زون';
+    [...pm.getElementsByTagName('Polygon')].forEach(pg => {
+      const c = (pg.getElementsByTagName('outerBoundaryIs')[0] || pg).getElementsByTagName('coordinates')[0]; if (!c) return;
+      const poly = c.textContent.trim().split(/\s+/).map(t => t.split(',').map(Number)).filter(a => a.length >= 2 && isFinite(a[0]) && isFinite(a[1])).map(a => [a[1], a[0]]);
+      if (poly.length > 2) out.push({ name: nm.trim(), poly });
+    });
+  });
+  return out;
+}
+function zInPoly(pt, poly) { let ins = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const xi = poly[i][1], yi = poly[i][0], xj = poly[j][1], yj = poly[j][0]; if (((yi > pt[0]) !== (yj > pt[0])) && (pt[1] < (xj - xi) * (pt[0] - yi) / ((yj - yi) || 1e-12) + xi)) ins = !ins; } return ins; }
+let zMap = null, zEdit = null;
+function renderZones(v) {
+  const Z = draft.zones || (draft.zones = []), B = (draft.branches || []).filter(b => b.on !== false && b.dlv !== false && isFinite(b.lat));
+  const AR = draft.areas || (draft.areas = {});
+  const up = () => refresh(false);
+  const col = name => ZCOLORS[Math.max(0, B.findIndex(b => b.name === name)) % ZCOLORS.length];
+  const brOpts = sel => `<option value="">اختار الفرع</option>` + B.map(b => `<option ${b.name === sel ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
+  const govs = Object.keys(siteCities);
+  v.innerHTML = `<div class="page-h"><div><h1>نطاق التوصيل</h1><p>الموقع بيحدد الفرع المسؤول بالترتيب ده: <b>الزون المرسومة</b> ← لو مفيش زونات: <b>المسافة من كل فرع</b> ← لو العميل ماحددش موقعه: <b>المنطقة بالاسم</b>. العميل اللي برّه النطاق بيظهرله «منطقتك خارج نطاق التوصيل» ومش بيقدر يبعت.</p></div></div>
+  <section class="panel"><h2>🗺️ الزونات المرسومة <small>${Z.filter(z => z.on).length} زون شغال — ${Z.length ? 'أي عنوان برّه الزونات دي = برّه التوصيل' : 'مفيش زونات لسه'}</small></h2>
+    <div class="z-tools"><button class="btn gold" id="zAdd">+ ارسم زون جديد</button><label class="btn ghost" style="cursor:pointer">📂 استيراد من جوجل My Maps (KML)<input type="file" id="zKml" accept=".kml,.xml" hidden></label>
+      <span class="hint" id="zHint">${zEdit ? '✏️ بترسم «' + esc((Z.find(z => z.id === zEdit) || {}).name || '') + '»: دوس على الخريطة تحط نقط حوالين الزون — اسحب أي نقطة تحركها — كليك يمين على نقطة تمسحها.' : ''}</span>
+      ${zEdit ? '<button class="btn gold sm" id="zDone">✓ خلّصت الرسم</button>' : ''}</div>
+    <div class="z-wrap"><div id="zMap" class="z-map"><div class="hint" style="padding:20px">بنحمّل الخريطة...</div></div>
+      <div class="z-list">${Z.map((z, i) => `<div class="z-row ${z.on ? '' : 'off'} ${zEdit === z.id ? 'edit' : ''}" data-i="${i}"><span class="z-dot" style="background:${col(z.branch)}"></span>
+        <input class="field" data-zn value="${esc(z.name)}"><select class="field" data-zb>${brOpts(z.branch)}</select>
+        <div class="z-acts"><label class="sw"><input type="checkbox" data-zo ${z.on ? 'checked' : ''}> شغال</label><button class="btn ghost sm" data-ze>${zEdit === z.id ? 'خلّص' : '✏️ رسم'}</button><button class="btn ghost sm" data-zf title="وريني">🔍</button><button class="btn ghost sm" data-zx>🗑</button></div>
+        <small class="hint">${z.poly.length} نقطة${!z.branch ? ' — <b style="color:var(--err)">اختار الفرع</b>' : ''}</small></div>`).join('') || '<p class="hint">ارسم زون لكل فرع، أو استورد الزونات من جوجل My Maps.</p>'}</div></div>
+    <p class="hint" style="margin-top:8px">💡 تجربة: كليك على أي حتة في الخريطة وإنت مش بترسم — هيقولك المكان ده تبع أنهي زون.</p>
+  </section>
+  <section class="panel"><h2>📏 المسافة من كل فرع <small>بتشتغل بس لو مفيش زونات مرسومة — 0 = من غير حد</small></h2>
+    <div class="z-rad">${B.map(b => `<label><span>${esc(b.name)}</span><input class="field" type="number" min="0" max="50" step="0.5" data-r="${esc(b.name)}" value="${b.r || 0}"> كم</label>`).join('')}</div>
+  </section>
+  <section class="panel"><h2>🏘️ المناطق بالاسم <small>للعميل اللي ماحددش موقعه — «—» = مش متحدد (الطلب يتبعت عادي من غير فرع)</small></h2>
+    ${govs.length ? govs.map(g => `<h3 class="off-h">${esc(g)}</h3><div class="z-areas">${siteCities[g].slice().sort((a, b) => a.localeCompare(b, 'ar')).map(c => { const k = g + '|' + c, val = AR[k] || '';
+      return `<label class="${val === '-' ? 'out' : val ? 'in' : ''}"><span>${esc(c)}</span><select class="field" data-area="${esc(k)}"><option value="">—</option><option value="-" ${val === '-' ? 'selected' : ''}>🚫 برّه التوصيل</option>${B.map(b => `<option ${b.name === val ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>`; }).join('')}</div>`).join('') : '<p class="hint">بنحمّل قايمة المناطق من الموقع... افتح الصفحة تاني بعد ثواني.</p>'}
+  </section>`;
+  // ---- الأحداث ----
+  const again = () => { up(); renderZones(v); };
+  $('#zAdd', v).onclick = () => { const z = { id: 'z' + Date.now().toString(36), name: 'زون ' + (Z.length + 1), branch: '', on: true, poly: [], _draft: true }; Z.push(z); zEdit = z.id; renderZones(v); };
+  const done = () => { const z = Z.find(x => x.id === zEdit); zEdit = null; if (z && z.poly.length < 3) { Z.splice(Z.indexOf(z), 1); toast('الزون محتاج 3 نقط على الأقل — اتمسح', 'err'); } else if (z) { delete z._draft; if (!z.branch) toast('اختار الفرع بتاع «' + z.name + '»', 'err'); } again(); };
+  const dn = $('#zDone', v); if (dn) dn.onclick = done;
+  $('#zKml', v).onchange = async e => { const f = e.target.files[0]; if (!f) return; const got = parseKML(await f.text()); if (!got.length) return toast('مالقيناش زونات (Polygons) في الملف', 'err');
+    got.forEach(g => { const inside = B.find(b => zInPoly([b.lat, b.lng], g.poly)), byName = B.find(b => nBranch(g.name).includes(nBranch(b.name))); Z.push({ id: 'z' + Math.random().toString(36).slice(2, 8), name: g.name, branch: (byName || inside || {}).name || '', on: true, poly: g.poly }); });
+    toast(`اتضاف ${got.length} زون — راجع الفرع بتاع كل زون`, 'ok'); again(); };
+  $$('.z-row', v).forEach(r => { const z = Z[+r.dataset.i];
+    $('[data-zn]', r).onchange = e => { z.name = e.target.value.trim() || z.name; again(); };
+    $('[data-zb]', r).onchange = e => { z.branch = e.target.value; again(); };
+    $('[data-zo]', r).onchange = e => { z.on = e.target.checked; again(); };
+    $('[data-ze]', r).onclick = () => { if (zEdit === z.id) return done(); zEdit = z.id; renderZones(v); };
+    $('[data-zf]', r).onclick = () => { if (zMap && z.poly.length) zMap.fitBounds(z.poly, { padding: [20, 20] }); };
+    $('[data-zx]', r).onclick = async () => { if (!await confirmBox('مسح زون', `هتمسح «${z.name}»؟`)) return; Z.splice(+r.dataset.i, 1); if (zEdit === z.id) zEdit = null; again(); };
+  });
+  $$('[data-r]', v).forEach(i => i.onchange = () => { const b = draft.branches.find(x => x.name === i.dataset.r); if (b) { b.r = Math.max(0, Math.min(50, +i.value || 0)); up(); } });
+  $$('[data-area]', v).forEach(sel => sel.onchange = () => { const k = sel.dataset.area; if (sel.value) AR[k] = sel.value; else delete AR[k]; sel.parentElement.className = sel.value === '-' ? 'out' : sel.value ? 'in' : ''; up(); });
+  // ---- الخريطة ----
+  loadLeaflet().then(L => {
+    const el = $('#zMap', v); if (!el || !el.isConnected) return;
+    el.innerHTML = '';
+    const center = zMap ? zMap.getCenter() : [30.08, 31.23], zoom = zMap ? zMap.getZoom() : 12;
+    zMap = L.map(el, { zoomControl: true }).setView(center, zoom); window.__zMap = zMap;
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(zMap);
+    B.forEach(b => { L.circleMarker([b.lat, b.lng], { radius: 7, color: '#00404A', weight: 2, fillColor: col(b.name), fillOpacity: 1 }).addTo(zMap).bindTooltip(b.name, { permanent: true, direction: 'top', className: 'z-tip' });
+      if (!Z.some(z => z.on) && b.r > 0) L.circle([b.lat, b.lng], { radius: b.r * 1000, color: col(b.name), weight: 1, fillOpacity: .06 }).addTo(zMap); });
+    Z.forEach(z => { if (z.poly.length < 2) return; const c = col(z.branch);
+      const pg = (z.poly.length > 2 ? L.polygon : L.polyline)(z.poly, { color: c, weight: zEdit === z.id ? 3 : 2, dashArray: z.on ? null : '6 6', fillOpacity: z.on ? .15 : .04 }).addTo(zMap);
+      pg.bindTooltip(z.name + (z.branch ? ' — ' + z.branch : ''), { sticky: true }); });
+    if (zEdit) {
+      const z = Z.find(x => x.id === zEdit); if (!z) return;
+      const redraw = () => renderZones(v);
+      z.poly.forEach((p, k) => { const m = L.marker(p, { draggable: true, icon: L.divIcon({ className: 'z-v', iconSize: [14, 14] }) }).addTo(zMap);
+        m.on('dragend', () => { const ll = m.getLatLng(); z.poly[k] = [+ll.lat.toFixed(6), +ll.lng.toFixed(6)]; up(); redraw(); });
+        m.on('contextmenu', () => { z.poly.splice(k, 1); up(); redraw(); }); });
+      zMap.getContainer().style.cursor = 'crosshair';
+      zMap.on('click', e => { z.poly.push([+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)]); up(); redraw(); });
+    } else {
+      zMap.on('click', e => { const pt = [e.latlng.lat, e.latlng.lng], hit = Z.filter(z => z.on && z.poly.length > 2).find(z => zInPoly(pt, z.poly));
+        L.popup().setLatLng(e.latlng).setContent(Z.some(z => z.on) ? (hit ? `✅ ${esc(hit.name)} — فرع ${esc(hit.branch || '؟')}` : '🚫 برّه نطاق التوصيل') : 'مفيش زونات مرسومة').openOn(zMap); });
+      if (!v.dataset.zfit && Z.length) { const all = Z.flatMap(z => z.poly); if (all.length) zMap.fitBounds(all, { padding: [20, 20] }); v.dataset.zfit = 1; }
+    }
+  }).catch(err => { const el = $('#zMap', v); if (el) el.innerHTML = `<div class="hint" style="padding:20px;color:var(--err)">${esc(err.message)}</div>`; });
+}
+
+// ================= العروض =================
+const OFF_TYPES = [
+  ['pct', 'خصم نسبة % على أصناف', 'item'], ['amt', 'خصم مبلغ على القطعة', 'item'], ['price', 'سعر خاص للصنف', 'item'],
+  ['bxgy', 'اشتري X وخد Y (ببلاش أو بخصم)', 'item'], ['bundle', 'كومبو: كذا صنف بسعر واحد', 'bundle'],
+  ['spend', 'اطلب بـ X وخد خصم', 'order'], ['code', 'كوبون (كود خصم)', 'order'], ['gift', 'هدية مع الطلب', 'order'], ['freedel', 'توصيل مجاني', 'order']];
+const OFF_LBL = Object.fromEntries(OFF_TYPES.map(x => [x[0], x[1]]));
+const OFF_SHORT = { pct: 'خصم', amt: 'خصم على القطعة', price: 'سعر خاص', bxgy: 'اشتري وخد', bundle: 'كومبو', spend: 'خصم على الطلب', code: 'كوبون', gift: 'هدية', freedel: 'توصيل مجاني' };
+const WDAYS = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+function offNew(type) { return { id: 'o' + Date.now().toString(36), name: '', type: type || 'pct', on: true, show: true, target: { all: false, secs: [], items: [] }, sizes: [], value: 10, unit: 'pct', max: 0, min: 0, buy: 2, get: 1, pct: 100, bundle: [], code: '', once: false, gift: '', stack: true, from: '', to: '', days: [], hFrom: '', hTo: '' }; }
+function cleanOffers(x) {
+  if (!Array.isArray(x)) return [];
+  const num = (v, lo, hi) => { const n = Number(v); return isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n * 100) / 100)) : 0; };
+  const dt = d => /^\d{4}-\d\d-\d\d$/.test(d || '') ? d : '', tm = t => /^([01]?\d|2[0-3]):[0-5]\d$/.test(t || '') ? String(t).padStart(5, '0') : '';
+  return x.slice(0, 50).filter(o => o && OFF_LBL[o.type]).map(o => {
+    const t = o.target || {};
+    const r = { id: cleanTxt(o.id, 20) || ('o' + Math.random().toString(36).slice(2, 8)), name: cleanTxt(o.name, 60) || OFF_LBL[o.type], type: o.type, on: o.on !== false, show: o.show !== false,
+      target: { all: !!t.all, secs: (t.secs || []).map(String).slice(0, 40), items: (t.items || []).map(v => cleanTxt(v, 80)).filter(Boolean).slice(0, 80) },
+      sizes: (o.sizes || []).map(v => cleanTxt(v, 40)).filter(Boolean).slice(0, 20),
+      value: num(o.value, 0, 100000), unit: o.unit === 'amt' ? 'amt' : 'pct', max: num(o.max, 0, 100000), min: num(o.min, 0, 100000),
+      buy: Math.max(1, Math.round(num(o.buy, 1, 50))), get: Math.max(1, Math.round(num(o.get, 1, 50))), pct: num(o.pct, 1, 100) || 100,
+      bundle: (o.bundle || []).slice(0, 10).map(b => ({ name: cleanTxt(b.name, 80), size: cleanTxt(b.size, 40), qty: Math.max(1, Math.round(num(b.qty, 1, 50))) })).filter(b => b.name),
+      code: String(o.code || '').toUpperCase().replace(/[^A-Z0-9؀-ۿ_-]/g, '').slice(0, 30), once: !!o.once, gift: cleanTxt(o.gift, 80), stack: o.stack !== false,
+      from: dt(o.from), to: dt(o.to), days: [...new Set((o.days || []).map(Number).filter(d => d >= 0 && d <= 6))].sort(), hFrom: tm(o.hFrom), hTo: tm(o.hTo) };
+    if (r.type === 'pct' && r.value > 100) r.value = 100;
+    return r;
+  });
+}
+function offSummary(o) {
+  const v = o.value, t = o.target || {};
+  const on = t.all ? 'المنيو كله' : [...(t.secs || []).map(id => (allSecs().find(s => s.id === id) || {}).title).filter(Boolean).map(shortTitle), ...(t.items || [])].join('، ') || '—';
+  const w = { pct: `خصم ${v}% على: ${on}`, amt: `خصم ${v} ج على القطعة: ${on}`, price: `سعر ${v} ج: ${on}`, bxgy: `اشتري ${o.buy} وخد ${o.get} ${o.pct >= 100 ? 'ببلاش' : 'بخصم ' + o.pct + '%'}: ${on}`,
+    bundle: (o.bundle || []).map(b => (b.qty > 1 ? b.qty + ' ' : '') + b.name + (b.size ? ' (' + b.size + ')' : '')).join(' + ') + ` بـ ${v} ج`,
+    spend: `فوق ${o.min} ج خصم ${o.unit === 'amt' ? v + ' ج' : v + '%'}`, code: `كود ${o.code || '؟'}: خصم ${o.unit === 'amt' ? v + ' ج' : v + '%'}${o.once ? ' — مرة لكل رقم' : ''}`,
+    gift: `هدية: ${o.gift || '؟'}${o.min ? ' فوق ' + o.min + ' ج' : ''}`, freedel: `توصيل مجاني${o.min ? ' فوق ' + o.min + ' ج' : ''}` }[o.type];
+  const when = [o.from || o.to ? `${o.from || '…'} ← ${o.to || '…'}` : '', o.days.length ? o.days.map(d => WDAYS[d]).join('/') : '', o.hFrom && o.hTo ? `${o.hFrom}–${o.hTo}` : ''].filter(Boolean).join(' · ');
+  return w + (when ? ' · ' + when : '');
+}
+function offStatus(o) {
+  if (!o.on) return ['موقوف', 'off'];
+  const d = new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 10);
+  if (o.to && d > o.to) return ['خلص', 'off']; if (o.from && d < o.from) return ['لسه مابدأش', 'wait'];
+  return ['شغال', 'ok'];
+}
+let offOpen = null;
+function renderOffers(v) {
+  const O = draft.offers || (draft.offers = []);
+  const P = vis(), names = [...new Set(P.map(p => p.name))].sort((a, b) => a.localeCompare(b, 'ar'));
+  const sizesOf = list => [...new Set(P.filter(p => list(p)).flatMap(p => p.sizes.map(z => z.size)).filter(Boolean))];
+  const up = () => refresh(false);
+  v.innerHTML = `<div class="page-h"><div><h1>العروض</h1><p>العميل بياخد خصم واحد بس: لو فيه عرض على المنيو كله ياخده، غير كده الأكبر (عروض الأصناف / اطلب بـ X / الكوبون / أول طلب). الهدية والتوصيل المجاني بيتجمعوا لو اخترت كده.</p></div>
+    <div class="acts"><select class="field" id="offType" style="width:auto">${OFF_TYPES.map(t => `<option value="${t[0]}">${t[1]}</option>`).join('')}</select><button class="btn gold" id="offAdd">+ عرض جديد</button></div></div>
+  <datalist id="offNames">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+  ${O.length ? '' : '<section class="panel"><p class="hint">مفيش عروض لسه — اختار النوع ودوس «+ عرض جديد».</p></section>'}
+  ${O.map((o, i) => { const [st, sc] = offStatus(o), open = offOpen === o.id, t = o.target, kind = (OFF_TYPES.find(x => x[0] === o.type) || [])[2];
+    const tgt = list => P.filter(p => t.all || t.secs.includes(p.sid) || t.items.includes(p.name));
+    const szs = kind === 'item' || o.type === 'code' ? sizesOf(p => tgt().includes(p)) : [];
+    return `<section class="panel off-card ${o.on ? '' : 'dim'}" data-i="${i}">
+      <div class="off-head"><div><span class="off-st ${sc}">${st}</span> <b>${esc(o.name)}</b> <small class="off-ty">${esc(OFF_LBL[o.type])}</small><div class="hint">${esc(offSummary(o))}</div></div>
+        <div class="off-acts"><label class="sw"><input type="checkbox" data-f="on" ${o.on ? 'checked' : ''}> شغال</label><button class="btn ghost sm" data-edit>${open ? 'قفل' : '✎ تعديل'}</button><button class="btn ghost sm" data-dup title="نسخة">⧉</button><button class="btn ghost sm" data-del title="مسح">🗑</button></div></div>
+      ${open ? `<div class="off-ed">
+        <div class="dl-grid">
+          <label>اسم العرض (بيظهر للعميل)<input class="field" data-f="name" value="${esc(o.name)}" placeholder="مثال: عرض الكنافة"></label>
+          <label>النوع<select class="field" data-f="type">${OFF_TYPES.map(x => `<option value="${x[0]}" ${x[0] === o.type ? 'selected' : ''}>${x[1]}</option>`).join('')}</select></label>
+          <label class="sw" style="align-self:end"><input type="checkbox" data-f="show" ${o.show ? 'checked' : ''}> يظهر في شريط «🔥 العروض»</label>
+        </div>
+        ${kind === 'item' || o.type === 'code' ? `<h3 class="off-h">على إيه؟</h3>
+          <div class="seg-r"><label><input type="radio" name="tg${i}" value="all" ${t.all ? 'checked' : ''}> المنيو كله</label><label><input type="radio" name="tg${i}" value="pick" ${t.all ? '' : 'checked'}> أقسام أو أصناف معيّنة</label></div>
+          ${t.all ? '' : `<div class="off-secs">${allSecs().filter(sc2 => !/preorder/.test(sc2.id)).map(sc2 => `<label class="chip ${t.secs.includes(sc2.id) ? 'on' : ''}"><input type="checkbox" data-sec="${esc(sc2.id)}" ${t.secs.includes(sc2.id) ? 'checked' : ''}> ${esc(shortTitle(sc2.title))}</label>`).join('')}</div>
+          <div class="off-items">${t.items.map(n => `<span class="chip">${esc(n)} <button class="x" data-unitem="${esc(n)}">✕</button></span>`).join('')}<input class="field" list="offNames" data-additem placeholder="+ ضيف صنف (اكتب اسمه)"></div>`}
+          ${szs.length > 1 ? `<h3 class="off-h">المقاسات <small>(ولا حاجة متعلّمة = كل المقاسات)</small></h3><div class="off-secs">${szs.map(z => `<label class="chip"><input type="checkbox" data-size="${esc(z)}" ${o.sizes.includes(z) ? 'checked' : ''}> ${esc(z)}</label>`).join('')}</div>` : ''}` : ''}
+        ${o.type === 'bundle' ? `<h3 class="off-h">أصناف الكومبو</h3><div class="off-bundle">${o.bundle.map((b, k) => `<div class="bd-row" data-k="${k}"><input class="field" list="offNames" data-bn value="${esc(b.name)}" placeholder="الصنف"><select class="field" data-bs><option value="">أي مقاس</option>${sizesOf(p => p.name === b.name).map(z => `<option ${z === b.size ? 'selected' : ''}>${esc(z)}</option>`).join('')}</select><input class="field" type="number" min="1" data-bq value="${b.qty}" title="العدد"><button class="btn ghost sm" data-bdel>✕</button></div>`).join('')}<button class="btn ghost sm" data-badd>+ صنف</button></div>` : ''}
+        <div class="dl-grid" style="margin-top:12px">
+          ${({ pct: [['value', 'نسبة الخصم %']], amt: [['value', 'الخصم على القطعة (ج)']], price: [['value', 'السعر الجديد للقطعة (ج)']], bxgy: [['buy', 'اشتري (عدد)'], ['get', 'وخد (عدد)'], ['pct', 'بخصم % (100 = ببلاش)']], bundle: [['value', 'سعر الكومبو كله (ج)']],
+              spend: [['min', 'لو الطلب من (ج)'], ['value', 'الخصم']], code: [['value', 'الخصم'], ['max', 'بحد أقصى (ج) — 0 = من غير']], gift: [['min', 'لو الطلب من (ج)']], freedel: [['min', 'لو الطلب من (ج)']] }[o.type] || [])
+              .map(([k, l]) => `<label>${l}<input class="field" type="number" min="0" data-n="${k}" value="${o[k]}"></label>`).join('')}
+          ${o.type === 'spend' || o.type === 'code' ? `<label>نوع الخصم<select class="field" data-f="unit"><option value="pct" ${o.unit === 'pct' ? 'selected' : ''}>نسبة %</option><option value="amt" ${o.unit === 'amt' ? 'selected' : ''}>مبلغ (ج)</option></select></label>` : ''}
+          ${o.type === 'spend' ? `<label>بحد أقصى (ج) — 0 = من غير<input class="field" type="number" min="0" data-n="max" value="${o.max}"></label>` : ''}
+          ${['pct', 'amt', 'price', 'bxgy', 'bundle', 'code'].includes(o.type) ? `<label>أقل قيمة طلب (ج) — 0 = من غير<input class="field" type="number" min="0" data-n="min" value="${o.min}"></label>` : ''}
+          ${o.type === 'code' ? `<label>الكود<input class="field" data-f="code" dir="ltr" value="${esc(o.code)}" placeholder="SMILE20" style="text-transform:uppercase"></label><label class="sw" style="align-self:end"><input type="checkbox" data-f="once" ${o.once ? 'checked' : ''}> مرة واحدة لكل رقم تليفون</label>` : ''}
+          ${o.type === 'gift' ? `<label>الهدية<input class="field" data-f="gift" value="${esc(o.gift)}" placeholder="مثال: علبة بسبوسة صغيرة"></label>` : ''}
+          ${o.type === 'gift' || o.type === 'freedel' ? `<label class="sw" style="align-self:end"><input type="checkbox" data-f="stack" ${o.stack ? 'checked' : ''}> يتجمع مع أي خصم تاني</label>` : ''}
+        </div>
+        <h3 class="off-h">إمتى؟ <small>(كله اختياري)</small></h3>
+        <div class="dl-grid"><label>من يوم<input class="field" type="date" data-f="from" value="${o.from}"></label><label>لحد يوم<input class="field" type="date" data-f="to" value="${o.to}"></label>
+          <label>من الساعة<input class="field" type="time" data-f="hFrom" value="${o.hFrom}"></label><label>لحد الساعة<input class="field" type="time" data-f="hTo" value="${o.hTo}"></label></div>
+        <div class="off-secs" style="margin-top:8px">${WDAYS.map((d, k) => `<label class="chip"><input type="checkbox" data-day="${k}" ${o.days.includes(k) ? 'checked' : ''}> ${d}</label>`).join('')} <small class="hint">(ولا يوم متعلّم = كل الأيام)</small></div>
+      </div>` : ''}
+    </section>`; }).join('')}`;
+  const again = () => { up(); renderOffers(v); };
+  $('#offAdd', v).onclick = () => { const o = offNew($('#offType', v).value); o.name = OFF_SHORT[o.type]; if (o.type === 'spend') { o.min = 500; o.value = 50; o.unit = 'amt'; } if (o.type === 'gift' || o.type === 'freedel') o.min = 400; if (o.type === 'code') o.code = 'SMILE10'; if (o.type === 'bundle') { o.bundle = [{ name: '', size: '', qty: 1 }, { name: '', size: '', qty: 1 }]; o.value = 0; }
+    O.unshift(o); offOpen = o.id; again(); };
+  $$('.off-card', v).forEach(c => {
+    const o = O[+c.dataset.i], t = o.target;
+    $('[data-edit]', c).onclick = () => { offOpen = offOpen === o.id ? null : o.id; renderOffers(v); };
+    $('[data-dup]', c).onclick = () => { const n = JSON.parse(JSON.stringify(o)); n.id = 'o' + Date.now().toString(36); n.name += ' (نسخة)'; n.on = false; O.splice(+c.dataset.i + 1, 0, n); offOpen = n.id; again(); };
+    $('[data-del]', c).onclick = async () => { if (!await confirmBox('مسح عرض', `هتمسح «${o.name}»؟`)) return; O.splice(+c.dataset.i, 1); again(); };
+    $$('[data-f]', c).forEach(el => el.onchange = () => { const k = el.dataset.f; let val = el.type === 'checkbox' ? el.checked : el.value.trim(); if (k === 'code') val = val.toUpperCase();
+      if (k === 'code' && val && O.some(x => x !== o && x.type === 'code' && x.code === val)) { el.value = o.code; return toast('الكود ده مستخدم في عرض تاني', 'err'); }
+      o[k] = val; if (k === 'type' && !o.name) o.name = OFF_LBL[val]; again(); });
+    $$('[data-n]', c).forEach(el => el.onchange = () => { o[el.dataset.n] = Number(el.value) || 0; again(); });
+    $$(`[name="tg${c.dataset.i}"]`, c).forEach(r => r.onchange = () => { t.all = r.value === 'all' && r.checked; again(); });
+    $$('[data-sec]', c).forEach(cb => cb.onchange = () => { const id = cb.dataset.sec; t.secs = cb.checked ? [...new Set([...t.secs, id])] : t.secs.filter(x => x !== id); again(); });
+    $$('[data-unitem]', c).forEach(b => b.onclick = () => { t.items = t.items.filter(x => x !== b.dataset.unitem); again(); });
+    const ai = $('[data-additem]', c); if (ai) ai.onchange = () => { const n = names.find(x => nA(x) === nA(ai.value)); if (!n) { ai.value = ''; return toast('اختار الصنف من القايمة', 'err'); } if (!t.items.includes(n)) t.items.push(n); again(); };
+    $$('[data-size]', c).forEach(cb => cb.onchange = () => { const z = cb.dataset.size; o.sizes = cb.checked ? [...new Set([...o.sizes, z])] : o.sizes.filter(x => x !== z); again(); });
+    $$('[data-day]', c).forEach(cb => cb.onchange = () => { const d = +cb.dataset.day; o.days = cb.checked ? [...new Set([...o.days, d])].sort() : o.days.filter(x => x !== d); again(); });
+    $$('.bd-row', c).forEach(r => { const b = o.bundle[+r.dataset.k];
+      $('[data-bn]', r).onchange = e => { const n = names.find(x => nA(x) === nA(e.target.value)); if (!n) { e.target.value = b.name; return toast('اختار الصنف من القايمة', 'err'); } b.name = n; b.size = ''; again(); };
+      $('[data-bs]', r).onchange = e => { b.size = e.target.value; again(); };
+      $('[data-bq]', r).onchange = e => { b.qty = Math.max(1, +e.target.value || 1); again(); };
+      $('[data-bdel]', r).onclick = () => { o.bundle.splice(+r.dataset.k, 1); again(); }; });
+    const ba = $('[data-badd]', c); if (ba) ba.onclick = () => { o.bundle.push({ name: '', size: '', qty: 1 }); again(); };
+  });
+}
+
 // ================= فروع التوصيل وأماكنها =================
 const BR_GOVS = ['القاهرة', 'الجيزة'];
 function brDefault() {
@@ -1719,7 +1984,7 @@ function cleanBranches(x) {
   if (!Array.isArray(x) || !x.length) return brDefault();
   const seen = new Set();
   const out = x.slice(0, 60).map(b => ({ name: cleanTxt(String(b && b.name || '').replace(/^\s*فرع\s*/, ''), 40), gov: BR_GOVS.includes(b && b.gov) ? b.gov : 'القاهرة',
-    lat: Math.round(Number(b && b.lat) * 1e6) / 1e6, lng: Math.round(Number(b && b.lng) * 1e6) / 1e6, dlv: !(b && b.dlv === false), on: !(b && b.on === false) }))
+    lat: Math.round(Number(b && b.lat) * 1e6) / 1e6, lng: Math.round(Number(b && b.lng) * 1e6) / 1e6, dlv: !(b && b.dlv === false), on: !(b && b.on === false), r: Math.max(0, Math.min(50, Math.round(Number(b && b.r) * 10) / 10 || 0)) }))
     .filter(b => b.name && !seen.has(nBranch(b.name)) && seen.add(nBranch(b.name)));
   return out.length ? out : brDefault();
 }
@@ -2204,6 +2469,8 @@ function normalize(d) {
   if (!d.nawaqesSkip || typeof d.nawaqesSkip !== 'object' || Array.isArray(d.nawaqesSkip)) d.nawaqesSkip = { 'products-torte-preorder': true };
   d.delivery = cleanDelivery(d.delivery);
   d.branches = cleanBranches(d.branches);
+  d.offers = cleanOffers(d.offers);
+  d.zones = cleanZones(d.zones); d.areas = cleanAreas(d.areas);
   d.layout = d.layout && typeof d.layout === 'object' && !Array.isArray(d.layout) ? d.layout : {};
   d.layout = Object.assign(emptyLayout(), d.layout); if (!Array.isArray(d.layout.groups)) d.layout.groups = []; if (!d.layout.order || typeof d.layout.order !== 'object') d.layout.order = {}; if (!d.layout.hidden || typeof d.layout.hidden !== 'object') d.layout.hidden = {};
   d.edits = d.edits && typeof d.edits === 'object' && !Array.isArray(d.edits) ? d.edits : {};
@@ -2225,6 +2492,7 @@ async function loadSiteImages() {
     if (location.protocol !== 'file:') { try { r = await fetch('index.html?t=' + Date.now(), { credentials: 'same-origin' }); } catch (e) {} }
     if (!r || !r.ok) r = await fetch(rawUrl('index.html') + '?t=' + Date.now());
     const html = await r.text();
+    { const m = /var CITIES\s*=\s*\{([\s\S]*?)\};/.exec(html); siteCities = {}; if (m) [...m[1].matchAll(/'([^']+)'\s*:\s*\[([^\]]*)\]/g)].forEach(g => { siteCities[g[1]] = [...g[2].matchAll(/'([^']+)'/g)].map(x => x[1]); }); }
     { const m = /DELIVERY_BRANCHES\s*=\s*\[([\s\S]*?)\];/.exec(html); siteDelivery = m ? [...m[1].matchAll(/name:\s*'([^']+)'/g)].map(x => x[1]) : []; }
     const doc = siteDoc = new DOMParser().parseFromString(html, 'text/html');
     doc.querySelectorAll('.product-card').forEach(c => {
