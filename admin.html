@@ -387,7 +387,14 @@ div.theme-card{ cursor:pointer; }
 .z-row .field{ padding:7px 10px; font-size:13.5px; } .z-row select, .z-row .z-acts, .z-row small{ grid-column:2; }
 .z-dot{ width:12px; height:12px; border-radius:50%; }
 .z-acts{ display:flex; gap:4px; align-items:center; flex-wrap:wrap; }
-.z-v{ background:#fff; border:3px solid #00404A; border-radius:50%; }
+.z-v{ background:#fff; border:3px solid #00404A; border-radius:50%; cursor:grab; }
+.z-v.last{ background:#C9A24B; }
+.z-mid{ background:rgba(255,255,255,.75); border:2px dashed #00404A; border-radius:50%; opacity:.7; cursor:copy; }
+.z-mid:hover{ opacity:1; background:#fff; }
+.z-map{ position:relative; z-index:0; isolation:isolate; }
+.z-edbar{ display:inline-flex; gap:6px; flex-wrap:wrap; }
+.z-warn{ color:var(--err); font-size:13px; }
+.z-search{ display:inline-flex; gap:6px; margin-inline-start:auto; } .z-search .field{ width:240px; padding:8px 12px; font-size:14px; }
 .z-tip{ font-weight:800; font-size:11px; padding:1px 6px; }
 .z-rad{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; }
 .z-rad label{ display:flex; align-items:center; gap:6px; font-weight:700; color:var(--teal); font-size:13.5px; } .z-rad label span{ flex:1; } .z-rad .field{ width:80px; padding:7px 8px; }
@@ -1755,7 +1762,7 @@ const ZCOLORS = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#42d4f4
 function cleanZones(x) {
   if (!Array.isArray(x)) return [];
   return x.slice(0, 80).map(z => ({ id: cleanTxt(z && z.id, 20) || ('z' + Math.random().toString(36).slice(2, 8)), name: cleanTxt(z && z.name, 60) || 'زون', branch: cleanTxt(String(z && z.branch || '').replace(/^\s*فرع\s*/, ''), 40), on: !(z && z.on === false),
-    poly: (Array.isArray(z && z.poly) ? z.poly : []).slice(0, 500).map(p => [Math.round(+p[0] * 1e6) / 1e6, Math.round(+p[1] * 1e6) / 1e6]).filter(p => p[0] > 21 && p[0] < 32 && p[1] > 24 && p[1] < 37) }))
+    poly: zUniq((Array.isArray(z && z.poly) ? z.poly : []).slice(0, 500).map(p => [Math.round(+p[0] * 1e6) / 1e6, Math.round(+p[1] * 1e6) / 1e6]).filter(p => p[0] > 21 && p[0] < 32 && p[1] > 24 && p[1] < 37)) }))
     .filter(z => z.poly.length > 2 || z._draft);
 }
 function cleanAreas(x) {
@@ -1779,13 +1786,31 @@ function parseKML(txt) {
     [...pm.getElementsByTagName('Polygon')].forEach(pg => {
       const c = (pg.getElementsByTagName('outerBoundaryIs')[0] || pg).getElementsByTagName('coordinates')[0]; if (!c) return;
       const poly = c.textContent.trim().split(/\s+/).map(t => t.split(',').map(Number)).filter(a => a.length >= 2 && isFinite(a[0]) && isFinite(a[1])).map(a => [a[1], a[0]]);
-      if (poly.length > 2) out.push({ name: nm.trim(), poly });
+      const pu = zUniq(poly); if (pu.length > 2) out.push({ name: nm.trim(), poly: pu });
     });
   });
   return out;
 }
 function zInPoly(pt, poly) { let ins = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const xi = poly[i][1], yi = poly[i][0], xj = poly[j][1], yj = poly[j][0]; if (((yi > pt[0]) !== (yj > pt[0])) && (pt[1] < (xj - xi) * (pt[0] - yi) / ((yj - yi) || 1e-12) + xi)) ins = !ins; } return ins; }
-let zMap = null, zEdit = null;
+let zMap = null, zEdit = null, zHist = [], zOrig = null;
+// خطوط الزون متقاطعة؟
+function zCross(poly) {
+  poly = zUniq(poly); const n = poly.length; if (n < 4) return false;
+  const ccw = (a, b, c) => (c[0] - a[0]) * (b[1] - a[1]) > (b[0] - a[0]) * (c[1] - a[1]);
+  const inter = (a, b, c, d) => ccw(a, c, d) !== ccw(b, c, d) && ccw(a, b, c) !== ccw(a, b, d);
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    if (Math.abs(i - j) <= 1 || (i === 0 && j === n - 1)) continue;
+    if (inter(poly[i], poly[(i + 1) % n], poly[j], poly[(j + 1) % n])) return true;
+  }
+  return false;
+}
+// بيشيل النقط المكررة ورا بعض (وآخر نقطة لو هي نفس الأولى — زي ملفات KML)
+function zUniq(poly) { const o = poly.filter((p, i) => i === 0 || p[0] !== poly[i - 1][0] || p[1] !== poly[i - 1][1]); if (o.length > 1 && o[0][0] === o[o.length - 1][0] && o[0][1] === o[o.length - 1][1]) o.pop(); return o; }
+// ترتيب النقط حوالين نص الزون
+function zSort(poly) { const c = poly.reduce((a, p) => [a[0] + p[0] / poly.length, a[1] + p[1] / poly.length], [0, 0]); return poly.slice().sort((a, b) => Math.atan2(a[0] - c[0], a[1] - c[1]) - Math.atan2(b[0] - c[0], b[1] - c[1])); }
+// مساحة تقريبية بالكيلو المربع
+function zArea(poly) { if (poly.length < 3) return 0; const R = 6371, lat0 = poly.reduce((s, p) => s + p[0], 0) / poly.length * Math.PI / 180;
+  const pts = poly.map(p => [p[1] * Math.PI / 180 * R * Math.cos(lat0), p[0] * Math.PI / 180 * R]); let a = 0; for (let i = 0; i < pts.length; i++) { const j = (i + 1) % pts.length; a += pts[i][0] * pts[j][1] - pts[j][0] * pts[i][1]; } return Math.abs(a / 2); }
 function renderZones(v) {
   const Z = draft.zones || (draft.zones = []), B = (draft.branches || []).filter(b => b.on !== false && b.dlv !== false && isFinite(b.lat));
   const AR = draft.areas || (draft.areas = {});
@@ -1796,13 +1821,15 @@ function renderZones(v) {
   v.innerHTML = `<div class="page-h"><div><h1>نطاق التوصيل</h1><p>الموقع بيحدد الفرع المسؤول بالترتيب ده: <b>الزون المرسومة</b> ← لو مفيش زونات: <b>المسافة من كل فرع</b> ← لو العميل ماحددش موقعه: <b>المنطقة بالاسم</b>. العميل اللي برّه النطاق بيظهرله «منطقتك خارج نطاق التوصيل» ومش بيقدر يبعت.</p></div></div>
   <section class="panel"><h2>🗺️ الزونات المرسومة <small>${Z.filter(z => z.on).length} زون شغال — ${Z.length ? 'أي عنوان برّه الزونات دي = برّه التوصيل' : 'مفيش زونات لسه'}</small></h2>
     <div class="z-tools"><button class="btn gold" id="zAdd">+ ارسم زون جديد</button><label class="btn ghost" style="cursor:pointer">📂 استيراد من جوجل My Maps (KML)<input type="file" id="zKml" accept=".kml,.xml" hidden></label>
-      <span class="hint" id="zHint">${zEdit ? '✏️ بترسم «' + esc((Z.find(z => z.id === zEdit) || {}).name || '') + '»: دوس على الخريطة تحط نقط حوالين الزون — اسحب أي نقطة تحركها — كليك يمين على نقطة تمسحها.' : ''}</span>
-      ${zEdit ? '<button class="btn gold sm" id="zDone">✓ خلّصت الرسم</button>' : ''}</div>
+      <span class="hint" id="zHint">${zEdit ? '✏️ بترسم «' + esc((Z.find(z => z.id === zEdit) || {}).name || '') + '»: دوس على الخريطة تزوّد نقطة — اسحب النقطة الباهتة اللي في نص أي خط عشان تزوّد نقطة بين نقطتين — اسحب أي نقطة تحركها — كليك يمين على نقطة تمسحها — Esc يخلّص.' : ''}</span>
+      ${zEdit ? `<span class="z-edbar"><button class="btn gold sm" id="zDone">✓ خلّصت الرسم</button><button class="btn ghost sm" id="zUndo" ${zHist.length ? '' : 'disabled'} title="Ctrl+Z">↶ تراجع</button><button class="btn ghost sm" id="zSort" title="يرتّب النقط حوالين الزون عشان الخطوط ماتتقاطعش">🔀 رتّب النقط</button><button class="btn ghost sm" id="zCancel">✕ إلغاء التعديل</button></span>
+        ${(() => { const z = Z.find(x => x.id === zEdit); return z && zCross(z.poly) ? '<b class="z-warn">⚠ الخطوط متقاطعة — دوس «🔀 رتّب النقط»</b>' : ''; })()}` : `<button class="btn ghost sm" id="zFitAll">🔭 اعرض كل الزونات</button>`}
+      <span class="z-search"><input class="field" id="zQ" placeholder="🔎 دوّر على مكان (شارع، منطقة...)"><button class="btn ghost sm" id="zGo">روح</button></span></div>
     <div class="z-wrap"><div id="zMap" class="z-map"><div class="hint" style="padding:20px">بنحمّل الخريطة...</div></div>
       <div class="z-list">${Z.map((z, i) => `<div class="z-row ${z.on ? '' : 'off'} ${zEdit === z.id ? 'edit' : ''}" data-i="${i}"><span class="z-dot" style="background:${col(z.branch)}"></span>
         <input class="field" data-zn value="${esc(z.name)}"><select class="field" data-zb>${brOpts(z.branch)}</select>
         <div class="z-acts"><label class="sw"><input type="checkbox" data-zo ${z.on ? 'checked' : ''}> شغال</label><button class="btn ghost sm" data-ze>${zEdit === z.id ? 'خلّص' : '✏️ رسم'}</button><button class="btn ghost sm" data-zf title="وريني">🔍</button><button class="btn ghost sm" data-zx>🗑</button></div>
-        <small class="hint">${z.poly.length} نقطة${!z.branch ? ' — <b style="color:var(--err)">اختار الفرع</b>' : ''}</small></div>`).join('') || '<p class="hint">ارسم زون لكل فرع، أو استورد الزونات من جوجل My Maps.</p>'}</div></div>
+        <small class="hint">${z.poly.length} نقطة${z.poly.length > 2 ? ' · ' + zArea(z.poly).toFixed(2) + ' كم²' : ''}${!z.branch ? ' — <b style="color:var(--err)">اختار الفرع</b>' : ''}${zCross(z.poly) ? ' — <b style="color:var(--err)">⚠ خطوط متقاطعة</b>' : ''}${z.on && z.poly.length > 2 && Z.some(o => o !== z && o.on && o.poly.length > 2 && (z.poly.some(p => zInPoly(p, o.poly)) || o.poly.some(p => zInPoly(p, z.poly)))) ? ' — <b style="color:#b7791f">متداخل مع زون تاني</b>' : ''}</small></div>`).join('') || '<p class="hint">ارسم زون لكل فرع، أو استورد الزونات من جوجل My Maps.</p>'}</div></div>
     <p class="hint" style="margin-top:8px">💡 تجربة: كليك على أي حتة في الخريطة وإنت مش بترسم — هيقولك المكان ده تبع أنهي زون.</p>
   </section>
   <section class="panel"><h2>📏 المسافة من كل فرع <small>بتشتغل بس لو مفيش زونات مرسومة — 0 = من غير حد</small></h2>
@@ -1814,9 +1841,22 @@ function renderZones(v) {
   </section>`;
   // ---- الأحداث ----
   const again = () => { up(); renderZones(v); };
-  $('#zAdd', v).onclick = () => { const z = { id: 'z' + Date.now().toString(36), name: 'زون ' + (Z.length + 1), branch: '', on: true, poly: [], _draft: true }; Z.push(z); zEdit = z.id; renderZones(v); };
-  const done = () => { const z = Z.find(x => x.id === zEdit); zEdit = null; if (z && z.poly.length < 3) { Z.splice(Z.indexOf(z), 1); toast('الزون محتاج 3 نقط على الأقل — اتمسح', 'err'); } else if (z) { delete z._draft; if (!z.branch) toast('اختار الفرع بتاع «' + z.name + '»', 'err'); } again(); };
+  $('#zAdd', v).onclick = () => { const z = { id: 'z' + Date.now().toString(36), name: 'زون ' + (Z.length + 1), branch: '', on: true, poly: [], _draft: true }; Z.push(z); zEdit = z.id; zHist = []; zOrig = null; renderZones(v); };
+  const done = () => { const z = Z.find(x => x.id === zEdit); zEdit = null; zHist = []; zOrig = null; if (z && z.poly.length < 3) { Z.splice(Z.indexOf(z), 1); toast('الزون محتاج 3 نقط على الأقل — اتمسح', 'err'); } else if (z) { delete z._draft; if (!z.branch) toast('اختار الفرع بتاع «' + z.name + '»', 'err'); } again(); };
   const dn = $('#zDone', v); if (dn) dn.onclick = done;
+  const zCur = () => Z.find(x => x.id === zEdit);
+  const push = z => { zHist.push(JSON.stringify(z.poly)); if (zHist.length > 200) zHist.shift(); };
+  const undo = () => { const z = zCur(); if (!z || !zHist.length) return; z.poly = JSON.parse(zHist.pop()); up(); renderZones(v); };
+  const un = $('#zUndo', v); if (un) un.onclick = undo;
+  const so = $('#zSort', v); if (so) so.onclick = () => { const z = zCur(); if (!z || z.poly.length < 3) return; push(z); z.poly = zSort(z.poly); up(); renderZones(v); toast('✓ النقط اترتبت', 'ok'); };
+  const ca = $('#zCancel', v); if (ca) ca.onclick = () => { const z = zCur(); if (!z) return; if (zOrig == null || z._draft) Z.splice(Z.indexOf(z), 1); else z.poly = JSON.parse(zOrig); zEdit = null; zHist = []; zOrig = null; again(); };
+  document.onkeydown = e => { if (!zEdit || !document.body.contains(v) || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName)) return;
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'ظ')) { e.preventDefault(); undo(); } else if (e.key === 'Escape') { e.preventDefault(); done(); } };
+  const fa = $('#zFitAll', v); if (fa) fa.onclick = () => { const all = Z.flatMap(z => z.poly).concat(B.map(b => [b.lat, b.lng])); if (zMap && all.length) zMap.fitBounds(all, { padding: [20, 20] }); };
+  const go = async () => { const q = $('#zQ', v).value.trim(); if (!q || !zMap) return;
+    try { const r = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=eg&accept-language=ar&q=' + encodeURIComponent(q))).json();
+      if (r && r[0]) { zMap.setView([+r[0].lat, +r[0].lon], 16); L.popup().setLatLng([+r[0].lat, +r[0].lon]).setContent(esc(r[0].display_name.split('،')[0].split(',')[0])).openOn(zMap); } else toast('مالقيناش المكان ده — جرّب اسم تاني', 'err'); } catch (err) { toast('البحث مش شغال دلوقتي', 'err'); } };
+  $('#zGo', v).onclick = go; $('#zQ', v).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
   $('#zKml', v).onchange = async e => { const f = e.target.files[0]; if (!f) return; const got = parseKML(await f.text()); if (!got.length) return toast('مالقيناش زونات (Polygons) في الملف', 'err');
     got.forEach(g => { const inside = B.find(b => zInPoly([b.lat, b.lng], g.poly)), byName = B.find(b => nBranch(g.name).includes(nBranch(b.name))); Z.push({ id: 'z' + Math.random().toString(36).slice(2, 8), name: g.name, branch: (byName || inside || {}).name || '', on: true, poly: g.poly }); });
     toast(`اتضاف ${got.length} زون — راجع الفرع بتاع كل زون`, 'ok'); again(); };
@@ -1824,7 +1864,7 @@ function renderZones(v) {
     $('[data-zn]', r).onchange = e => { z.name = e.target.value.trim() || z.name; again(); };
     $('[data-zb]', r).onchange = e => { z.branch = e.target.value; again(); };
     $('[data-zo]', r).onchange = e => { z.on = e.target.checked; again(); };
-    $('[data-ze]', r).onclick = () => { if (zEdit === z.id) return done(); zEdit = z.id; renderZones(v); };
+    $('[data-ze]', r).onclick = () => { if (zEdit === z.id) return done(); zEdit = z.id; zHist = []; zOrig = JSON.stringify(z.poly); renderZones(v); setTimeout(() => { if (zMap && z.poly.length) zMap.fitBounds(z.poly, { padding: [30, 30] }); }, 50); };
     $('[data-zf]', r).onclick = () => { if (zMap && z.poly.length) zMap.fitBounds(z.poly, { padding: [20, 20] }); };
     $('[data-zx]', r).onclick = async () => { if (!await confirmBox('مسح زون', `هتمسح «${z.name}»؟`)) return; Z.splice(+r.dataset.i, 1); if (zEdit === z.id) zEdit = null; again(); };
   });
@@ -1845,11 +1885,25 @@ function renderZones(v) {
     if (zEdit) {
       const z = Z.find(x => x.id === zEdit); if (!z) return;
       const redraw = () => renderZones(v);
-      z.poly.forEach((p, k) => { const m = L.marker(p, { draggable: true, icon: L.divIcon({ className: 'z-v', iconSize: [14, 14] }) }).addTo(zMap);
-        m.on('dragend', () => { const ll = m.getLatLng(); z.poly[k] = [+ll.lat.toFixed(6), +ll.lng.toFixed(6)]; up(); redraw(); });
-        m.on('contextmenu', () => { z.poly.splice(k, 1); up(); redraw(); }); });
+      const push = () => { zHist.push(JSON.stringify(z.poly)); if (zHist.length > 200) zHist.shift(); };
+      const ll6 = ll => [+ll.lat.toFixed(6), +ll.lng.toFixed(6)];
+      zMap.doubleClickZoom.disable();
+      z.poly.forEach((p, k) => { const m = L.marker(p, { draggable: true, icon: L.divIcon({ className: 'z-v' + (k === z.poly.length - 1 ? ' last' : ''), iconSize: [14, 14] }) }).addTo(zMap);
+        m.on('dragstart', push);
+        m.on('dragend', () => { z.poly[k] = ll6(m.getLatLng()); up(); redraw(); });
+        m.on('contextmenu', () => { push(); z.poly.splice(k, 1); up(); redraw(); }); });
+      // نقط باهتة في نص كل خط: اسحبها أو دوس عليها تزوّد نقطة بين نقطتين
+      if (z.poly.length > 1) z.poly.forEach((p, k) => {
+        if (k === z.poly.length - 1 && z.poly.length < 3) return;
+        const q = z.poly[(k + 1) % z.poly.length], mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+        const g = L.marker(mid, { draggable: true, icon: L.divIcon({ className: 'z-mid', iconSize: [12, 12] }), title: 'اسحبني أزوّد نقطة هنا' }).addTo(zMap);
+        g.on('dragstart', push);
+        g.on('dragend', () => { z.poly.splice(k + 1, 0, ll6(g.getLatLng())); up(); redraw(); });
+        g.on('click', ev => { L.DomEvent.stopPropagation(ev); push(); z.poly.splice(k + 1, 0, mid.map(x => +x.toFixed(6))); up(); redraw(); });
+      });
       zMap.getContainer().style.cursor = 'crosshair';
-      zMap.on('click', e => { z.poly.push([+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)]); up(); redraw(); });
+      zMap.on('click', e => { push(); z.poly.push(ll6(e.latlng)); up(); redraw(); });
+      zMap.on('dblclick', e => { L.DomEvent.stop(e); });
     } else {
       zMap.on('click', e => { const pt = [e.latlng.lat, e.latlng.lng], hit = Z.filter(z => z.on && z.poly.length > 2).find(z => zInPoly(pt, z.poly));
         L.popup().setLatLng(e.latlng).setContent(Z.some(z => z.on) ? (hit ? `✅ ${esc(hit.name)} — فرع ${esc(hit.branch || '؟')}` : '🚫 برّه نطاق التوصيل') : 'مفيش زونات مرسومة').openOn(zMap); });
