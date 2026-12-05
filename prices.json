@@ -1,7 +1,7 @@
 {
  "version": 2,
- "rev": 44,
- "updated": "2026-12-05 23:43",
+ "rev": 45,
+ "updated": "2026-12-05 23:45",
  "theme": "default",
  "announce": {
   "on": false,
@@ -1408,7 +1408,7 @@
  "zones": [
   {
    "id": "zmxaxd891",
-   "name": "وادى النيل",
+   "name": "زمالك",
    "branch": "السودان",
    "on": true,
    "poly": [
