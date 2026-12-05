@@ -379,12 +379,34 @@ div.theme-card{ cursor:pointer; }
 .nw-row.sub{ margin-inline-start:22px; } .nw-row[hidden]{ display:none !important; }
 .nw-stat{ font-size:13px; font-weight:700; color:#a87b12; } .nw-head.ok .nw-stat{ color:#1e8a4f; } .nw-head.ok .st{ color:#1e8a4f; }
 .z-tools{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
-.z-wrap{ display:grid; grid-template-columns:2fr 1fr; gap:12px; }
-.z-map{ height:520px; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#eef3f2; }
-.z-list{ display:flex; flex-direction:column; gap:8px; max-height:520px; overflow:auto; }
-.z-row{ display:grid; grid-template-columns:14px 1fr; gap:6px 8px; align-items:center; border:1px solid var(--line); border-radius:12px; padding:8px; background:#fff; }
+.z-map{ height:min(78vh,780px); min-height:460px; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#eef3f2; }
+.z-list{ display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:10px; }
+.z-row{ display:flex; flex-direction:column; gap:7px; border:1px solid var(--line); border-radius:14px; padding:10px; background:#fff; }
+.z-head{ display:flex; align-items:center; gap:8px; } .z-head .field{ flex:1; font-weight:800; }
+.z-eta{ display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:var(--teal); } .z-eta .field{ width:70px; text-align:center; }
+.z-st summary, .z-grp summary{ cursor:pointer; font-size:13px; font-weight:800; color:var(--teal); } .z-st textarea{ width:100%; margin-top:6px; font-size:13px; resize:vertical; }
+.z-def{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-weight:800; color:var(--teal); margin-bottom:12px; } .z-def .field{ width:76px; text-align:center; padding:7px; }
+.z-chips{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px; }
+.z-chip{ display:inline-flex; align-items:center; gap:6px; font:inherit; font-size:13px; font-weight:700; color:var(--teal); background:#fff; border:1px solid var(--line); border-radius:999px; padding:5px 12px; cursor:pointer; }
+.z-chip.on{ background:var(--teal); color:#fff; border-color:var(--teal); } .z-sep{ width:1px; height:22px; background:var(--line); margin:0 4px; }
+.z-editing{ background:#fff8e6; border:1px solid #f0d58c; border-radius:12px; padding:8px 10px; }
+.btn.dim{ opacity:.5; }
+.z-lbl{ background:rgba(255,255,255,.92); border:1px solid rgba(0,64,74,.25); border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.15); padding:3px 9px; text-align:center; line-height:1.35; }
+.z-lbl b{ display:block; font-size:12.5px; color:#00404A; } .z-lbl span{ display:block; font-size:10.5px; color:#6b7b7d; font-weight:700; } .z-lbl i{ display:block; font-style:normal; font-size:10px; color:#b7791f; font-weight:800; }
+.z-lbl.off{ opacity:.6; } .z-lbl::before{ display:none; }
+.z-panel.z-full{ position:fixed; inset:0; z-index:3000; margin:0; border-radius:0; overflow:auto; max-width:none; }
+.z-panel.z-full .z-map{ height:calc(100vh - 170px); }
+.z-grp{ margin-top:14px; border-top:1px dashed var(--line); padding-top:10px; }
+.z-grow{ display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap; border:1px solid var(--line); border-radius:12px; padding:8px; margin:8px 0; }
+.z-grow > .field{ width:180px; } .z-gb{ flex:1; display:flex; flex-wrap:wrap; gap:4px 12px; font-size:13px; font-weight:700; color:var(--teal); } .z-gb label{ display:flex; gap:4px; align-items:center; }
+.z-cadd{ display:flex; gap:6px; align-items:center; border:1px dashed #d9c48c; border-radius:10px; padding:4px 8px; }
+.z-cadd .field{ flex:1; padding:6px 8px; font-size:13px; } .z-govadd{ margin-top:16px; max-width:460px; }
+.z-new{ font-size:10.5px; font-weight:800; color:#1e8a4f; background:#E3F4EA; border-radius:999px; padding:1px 7px; }
+.z-cx{ border:0; background:none; color:var(--err); font-weight:900; cursor:pointer; padding:0 4px; }
+.z-govh{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
 .z-row.off{ opacity:.55; } .z-row.edit{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,162,75,.25); }
-.z-row .field{ padding:7px 10px; font-size:13.5px; } .z-row select, .z-row .z-acts, .z-row small{ grid-column:2; }
+.z-row .field{ padding:7px 10px; font-size:13.5px; }
 .z-dot{ width:12px; height:12px; border-radius:50%; }
 .z-acts{ display:flex; gap:4px; align-items:center; flex-wrap:wrap; }
 .z-v{ background:#fff; border:3px solid #00404A; border-radius:50%; cursor:grab; }
@@ -402,7 +424,7 @@ div.theme-card{ cursor:pointer; }
 .z-areas label{ display:flex; align-items:center; gap:6px; font-size:13.5px; font-weight:700; color:var(--teal); border:1px solid var(--line); border-radius:10px; padding:4px 8px; background:#fff; }
 .z-areas label span{ flex:1; } .z-areas .field{ width:130px; padding:6px 8px; font-size:13px; }
 .z-areas label.in{ border-color:#9fd3b4; background:#f1faf4; } .z-areas label.out{ border-color:#f3b8b1; background:#fdf1ef; }
-@media (max-width:900px){ .z-wrap{ grid-template-columns:1fr; } .z-map{ height:380px; } }
+@media (max-width:900px){ .z-map{ height:62vh; min-height:340px; } .z-search{ margin-inline-start:0; width:100%; } .z-search .field{ flex:1; width:auto; } }
 .off-card.dim{ opacity:.6; }
 .off-head{ display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap; }
 .off-head b{ font-size:17px; color:var(--teal); } .off-ty{ color:var(--muted); font-weight:700; }
@@ -441,6 +463,48 @@ div.theme-card{ cursor:pointer; }
 @media (max-width:700px){ .nw-row{ grid-template-columns:1fr 22px; } .nw-row .ar{ display:none; } .nw-row .field{ grid-column:1; } .nw-row .st{ grid-row:1/3; grid-column:2; } }
 .savebar.hide{ display:none; }
 @media (max-width:900px){ .deploy{ display:none; } }
+.st-sec{ margin-bottom:14px; } .st-sec > summary{ list-style:none; cursor:pointer; } .st-sec > summary::-webkit-details-marker{ display:none; }
+.st-sec > summary h2{ display:flex; align-items:center; gap:8px; margin:0; } .st-sec > summary h2::before{ content:'▸'; color:var(--gold); transition:transform .2s; } .st-sec[open] > summary h2::before{ transform:rotate(90deg); }
+.st-sec[open] > summary{ margin-bottom:14px; }
+.st-cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; }
+.st-card{ position:relative; background:#fff; border:2px solid var(--line); border-radius:18px; padding:0 0 12px; overflow:hidden; cursor:pointer; display:flex; flex-direction:column; gap:2px; }
+.st-card:hover{ border-color:var(--gold-soft); } .st-card.on{ border-color:var(--gold); box-shadow:0 0 0 4px rgba(194,170,98,.2); }
+.st-card b{ padding:0 12px; color:var(--teal); font-size:15px; } .st-card small{ padding:0 12px; color:var(--muted); font-size:12px; min-height:32px; }
+.st-card i{ position:absolute; top:8px; left:8px; font-style:normal; background:var(--gold); color:var(--deep); font-weight:800; font-size:12px; padding:2px 10px; border-radius:999px; }
+.st-pv{ margin:6px 12px 0; font-size:12.5px; font-weight:800; color:var(--teal); text-decoration:none; align-self:flex-start; border:1px solid var(--line); border-radius:999px; padding:2px 10px; }
+.st-pv:hover{ background:var(--paper); }
+.st-prev{ height:78px; display:block; margin-bottom:8px; position:relative; background:linear-gradient(135deg,#012B32,#00404A); }
+.st-prev > span{ position:absolute; }
+.st-h-stack > span{ left:18%; top:14px; width:46px; height:50px; background:#fff; transform:rotate(-8deg); box-shadow:22px 6px 0 -2px #E4D5AE; }
+.st-h-photo{ background:linear-gradient(90deg,rgba(1,43,50,.1),rgba(1,43,50,.9)),repeating-linear-gradient(45deg,#C98E4A 0 10px,#8A5A2B 10px 20px) !important; }
+.st-h-closeup{ background:linear-gradient(0deg,rgba(1,43,50,.95),rgba(1,43,50,0)),radial-gradient(circle at 50% 30%,#E8B36A,#7A4A20) !important; }
+.st-h-slider > span{ left:12%; right:12%; top:10px; height:44px; border-radius:8px; background:linear-gradient(90deg,#C98E4A,#E4D5AE); }
+.st-h-search > span{ left:20%; right:20%; top:28px; height:18px; border-radius:999px; background:#fff; }
+.st-h-mosaic > span{ left:10%; top:10px; width:40%; height:58px; background:linear-gradient(90deg,#C98E4A 0 58%,transparent 58% 62%,#E4D5AE 62%); border-radius:6px; }
+.st-h-video{ background:linear-gradient(90deg,rgba(1,43,50,.2),rgba(1,43,50,.9)),#7A4A20 !important; } .st-h-video > span{ left:40%; top:24px; border-left:22px solid #fff; border-top:14px solid transparent; border-bottom:14px solid transparent; }
+.st-occ{ display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+.st-oc{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; border:1px solid var(--line); border-radius:14px; padding:8px 10px; background:#fff; }
+.st-oc > .field{ flex:1; min-width:140px; } .st-oc .st-em{ flex:none; width:58px; text-align:center; font-size:20px; min-width:0; }
+.st-mini{ display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:800; color:var(--teal); } .st-mini .field{ width:84px; }
+.st-chips{ width:100%; display:flex; flex-wrap:wrap; gap:5px; }
+.st-chips span{ display:inline-flex; align-items:center; gap:4px; background:var(--paper); border:1px solid var(--line); border-radius:999px; padding:2px 4px 2px 10px; font-size:12.5px; font-weight:700; color:var(--teal); }
+.st-chips button{ border:0; background:none; color:var(--err); cursor:pointer; font-weight:900; }
+.st-slide img, .fr-list .list-row img{ width:52px; height:52px; object-fit:cover; border-radius:10px; }
+.fx-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 0; } .fx-row > b{ color:var(--teal); font-size:14px; min-width:84px; }
+.fx-box{ border:1px solid var(--line); border-radius:16px; padding:14px; background:#fff; margin-top:8px; }
+.fx-lib{ display:flex; flex-wrap:wrap; gap:6px; }
+.fx-lib button{ font:inherit; font-size:13.5px; font-weight:700; border:1.5px solid var(--line-2); background:#fff; color:var(--teal); border-radius:999px; padding:6px 12px; cursor:pointer; }
+.fx-lib button.on{ background:var(--teal); color:#fff; border-color:var(--teal); }
+.fx-imgs{ display:flex; gap:8px; flex-wrap:wrap; }
+.fx-imgs span, .fx-add{ width:70px; height:70px; border-radius:12px; border:1.5px solid var(--line); background:#f6f2ea center/contain no-repeat; position:relative; display:inline-flex; align-items:center; justify-content:center; }
+.fx-add{ border-style:dashed; cursor:pointer; font-size:26px; color:var(--gold); }
+.fx-imgs span button{ position:absolute; top:-8px; left:-8px; width:24px; height:24px; border-radius:50%; border:0; background:var(--err); color:#fff; cursor:pointer; }
+.fx-bgp{ height:140px; border-radius:14px; background:#222 center/cover; display:flex; align-items:flex-end; justify-content:flex-start; padding:10px; }
+.fx-row input[type=range]{ width:200px; }
+.cl-box{ border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:10px 0; background:#fff; display:flex; flex-direction:column; gap:8px; }
+.cl-box.on{ border-color:var(--gold-soft); } .cl-box.warn{ border-color:var(--err); background:#FFF5F4; }
+.cl-box > b{ color:var(--teal); } .cl-row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .cl-row .field{ width:auto; }
+.cl-st{ font-weight:900; color:var(--err); margin:0; }
 </style>
 </head>
 <body>
@@ -520,10 +584,16 @@ const DRAFT_KEY = 'smile_admin_draft_v2';
 /* ================= seasons ================= */
 const THEMES = [
   { id: 'default',   name: 'سمايل العادي',  em: 'S',  bg: 'radial-gradient(120% 90% at 85% 10%, #015460, #00404A 40%, #012B32)', note: 'الشكل الأساسي للموقع' },
-  { id: 'ramadan',   name: 'رمضان كريم',    em: '🌙', bg: 'radial-gradient(110% 90% at 80% 0%, #0B3C5D, #052A3A 45%, #021820)', note: 'فوانيس دهبي بتتمايل وهلال ونجوم' },
-  { id: 'eid',       name: 'عيد سعيد',      em: '✨', bg: 'radial-gradient(120% 90% at 85% 10%, #016070, #00404A 40%, #012B32)', note: 'نجوم دهبي بتلمع' },
-  { id: 'newyear',   name: 'سنة جديدة',     em: '🎉', bg: 'radial-gradient(120% 90% at 20% 0%, #1F3A40, #0D2226 50%, #050E10)', note: 'كونفيتي دهبي طاير' },
-  { id: 'valentine', name: 'عيد الحب',      em: '❤️', bg: 'radial-gradient(120% 90% at 85% 10%, #6E2238, #3B1424 45%, #1C0A12)', note: 'قلوب طايرة وألوان وردي' }
+  { id: 'ramadan',   name: 'رمضان كريم',    em: '🌙', bg: 'radial-gradient(110% 90% at 80% 0%, #0B3C5D, #052A3A 45%, #021820)', note: 'زينة رمضان وهلال منور وفوانيس بتتمايل' },
+  { id: 'eid',       name: 'عيد سعيد',      em: '✨', bg: 'radial-gradient(120% 90% at 85% 10%, #016070, #00404A 40%, #012B32)', note: 'زينة وبلالين طايرة ونجوم' },
+  { id: 'newyear',   name: 'سنة جديدة',     em: '🎉', bg: 'radial-gradient(120% 90% at 20% 0%, #1F3A40, #0D2226 50%, #050E10)', note: 'لمبات بتنور وتلج ونجوم' },
+  { id: 'valentine', name: 'عيد الحب',      em: '❤️', bg: 'radial-gradient(120% 90% at 85% 10%, #6E2238, #3B1424 45%, #1C0A12)', note: 'قلوب وورد طاير وألوان وردي' },
+  { id: 'adha',      name: 'عيد الأضحى',    em: '🐑', bg: 'radial-gradient(110% 90% at 80% 0%, #2E6B3F, #1E4A2B 45%, #0F2817)', note: 'زينة ملونة وهلال ونجوم' },
+  { id: 'mothers',   name: 'عيد الأم',      em: '💐', bg: 'radial-gradient(120% 90% at 85% 10%, #B24C7C, #7A2E55 45%, #3E1530)', note: 'ورد بيلمع وألوان بمبي' },
+  { id: 'spring',    name: 'شم النسيم',     em: '🌸', bg: 'radial-gradient(120% 90% at 80% 0%, #66BB6A, #388E3C 45%, #1B5E20)', note: 'ورد وبيض ملون طاير' },
+  { id: 'summer',    name: 'الصيف',         em: '☀️', bg: 'radial-gradient(120% 90% at 80% 0%, #29B6F6, #0288D1 45%, #01579B)', note: 'شمس وألوان بحر' },
+  { id: 'winter',    name: 'الشتا',         em: '❄️', bg: 'radial-gradient(120% 90% at 80% 0%, #4F6D8A, #2E4A62 45%, #16263A)', note: 'تلج نازل ولمبات' },
+  { id: 'mawlid',    name: 'المولد النبوي', em: '🌟', bg: 'radial-gradient(120% 90% at 80% 0%, #B03A8A, #6E1F57 45%, #3A0E2E)', note: 'زينة وفوانيس بألوان المولد' }
 ];
 
 const GROUPS = [['east', 'تحت «شرقي»'], ['west', 'تحت «غربي»'], ['solo', 'زرار لوحده']];
@@ -654,14 +724,14 @@ function cleanData(input, base) {
   out.delivery = cleanDelivery(input.delivery);
   out.branches = cleanBranches(input.branches);
   out.offers = cleanOffers(input.offers);
-  out.zones = cleanZones(input.zones); out.areas = cleanAreas(input.areas);
+  out.zones = cleanZones(input.zones); out.areas = cleanAreas(input.areas); out.dz = cleanDz(input.dz); out.ui = cleanUi(input.ui); out.fx = cleanFx(input.fx); out.closing = cleanClosing(input.closing);
   out.nawaqesSkip = {}; Object.keys(input.nawaqesSkip || {}).forEach(k => { if (sids.includes(k) && input.nawaqesSkip[k] === true) out.nawaqesSkip[k] = true; });
   { const sm = new Map(); out.sections.forEach(s => s.items.forEach(it => sm.set(it.name, s.id))); out.extras.forEach(x => sm.set(x.name, x.sid)); out.layout = cleanLayout(input.layout, new Set(sm.keys()), n => sm.get(n)); }
   out.images = {}; Object.keys(input.images || {}).forEach(n => { const p = input.images[n]; if ((names.has(n) || seen.has(n)) && /^uploads\/[\w-]+\.(jpe?g|png|webp)$/i.test(p)) out.images[n] = p; });
   return { data: out, err };
 }
 async function commitData(d, message, force) {
-  const out = { version: 2, rev: (orig && orig.rev || 0) + 1, updated: cairoNow(), theme: d.theme || 'default', announce: d.announce || { on: false, text: '', link: '' }, cats: d.cats || [], customThemes: d.customThemes || [], hero: d.hero || [], showcase: d.showcase || null, sections: d.sections, extras: d.extras || [], off: d.off || {}, images: d.images || {}, edits: d.edits || {}, layout: d.layout || {}, relay: d.relay || '', nawaqes: d.nawaqes || {}, nawaqesSkip: d.nawaqesSkip || {}, delivery: d.delivery || dlvDefault(), branches: cleanBranches(d.branches), offers: cleanOffers(d.offers), zones: cleanZones(d.zones), areas: cleanAreas(d.areas) };
+  const out = { version: 2, rev: (orig && orig.rev || 0) + 1, updated: cairoNow(), theme: d.theme || 'default', announce: d.announce || { on: false, text: '', link: '' }, cats: d.cats || [], customThemes: d.customThemes || [], hero: d.hero || [], showcase: d.showcase || null, sections: d.sections, extras: d.extras || [], off: d.off || {}, images: d.images || {}, edits: d.edits || {}, layout: d.layout || {}, relay: d.relay || '', nawaqes: d.nawaqes || {}, nawaqesSkip: d.nawaqesSkip || {}, delivery: d.delivery || dlvDefault(), branches: cleanBranches(d.branches), offers: cleanOffers(d.offers), zones: cleanZones(d.zones), areas: cleanAreas(d.areas), dz: cleanDz(d.dz), ui: cleanUi(d.ui), fx: cleanFx(d.fx), closing: cleanClosing(d.closing) };
   let sha = fileSha;
   if (force) { const cur = await gh('/contents/prices.json?ref=' + encodeURIComponent(GH.branch)); if (cur.ok) { sha = cur.j.sha; out.rev = Math.max(out.rev, 1); } }
   const r = await gh('/contents/prices.json', { method: 'PUT', body: { message, content: b64enc(JSON.stringify(out, null, 1)), branch: GH.branch, ...(sha ? { sha } : {}) } });
@@ -787,6 +857,19 @@ function changes() {
   { const a = cleanOffers(draft.offers), b = cleanOffers(orig.offers); if (JSON.stringify(a) !== JSON.stringify(b)) out.look.push('العروض: ' + (a.length ? a.map(o => o.name + (o.on ? '' : ' (موقوف)')).join('، ') : 'اتمسحت كلها')); }
   if (JSON.stringify(cleanZones(draft.zones)) !== JSON.stringify(cleanZones(orig.zones))) out.look.push('زونات التوصيل المرسومة');
   if (JSON.stringify(cleanAreas(draft.areas)) !== JSON.stringify(cleanAreas(orig.areas))) out.look.push('مناطق التوصيل (بالاسم)');
+  if (JSON.stringify(cleanDz(draft.dz)) !== JSON.stringify(cleanDz(orig.dz))) out.look.push('وقت التوصيل / مناطق ومحافظات مضافة / مجموعات الفروع');
+  if (JSON.stringify(cleanFx(draft.fx)) !== JSON.stringify(cleanFx(orig.fx))) out.look.push('حركة وخلفيات الموسم');
+  { const a = cleanClosing(draft.closing), b = cleanClosing(orig.closing);
+    if (a.maint.on !== b.maint.on || a.maint.until !== b.maint.until) out.look.push(a.maint.on ? '🛠️ الموقع هيتقفل للصيانة' + (a.maint.until ? ' لحد ' + fmtDT(a.maint.until) : '') : '✅ الموقع هيفتح من الصيانة');
+    if (a.now.on !== b.now.on || a.now.until !== b.now.until) out.look.push(a.now.on ? '🔒 الطلب هيتقفل دلوقتي' + (a.now.until ? ' لحد ' + fmtDT(a.now.until) : '') : '🔓 الطلب هيفتح');
+    if (a.daily !== b.daily || a.msg !== b.msg || a.now.msg !== b.now.msg || a.maint.msg !== b.maint.msg || JSON.stringify(a.windows) !== JSON.stringify(b.windows)) out.look.push('إعدادات قفل الطلب'); }
+  { const a = cleanUi(draft.ui), b = cleanUi(orig.ui), L = k => (UI_LOOKS.find(x => x[0] === k) || [])[1], H = k => (UI_HEROS.find(x => x[0] === k) || [])[1];
+    if (a.look !== b.look) out.look.push('شكل المنيو: ' + L(a.look));
+    if (a.home !== b.home) out.look.push('شكل الصفحة الرئيسية: ' + (UI_HOMES.find(x => x[0] === a.home) || [])[1]);
+    if (JSON.stringify(a.best) !== JSON.stringify(b.best)) out.look.push('الأكثر طلباً');
+    if (a.hero !== b.hero) out.look.push('شكل الواجهة: ' + H(a.hero));
+    ['heroSlides', 'heroSpeed', 'heroVideo', 'heroText'].some(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])) && out.look.push('صور وإعدادات الواجهة');
+    [['marquee', 'الشريط المتحرك'], ['reels', 'الريلز'], ['weekly', 'مختارات الأسبوع'], ['occasions', 'المناسبات'], ['boxes', 'اعمل علبتك']].forEach(([k, t]) => { if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) out.look.push(t + (a[k].on === false || a[k].on === true ? (a[k].on ? '' : ' (مخفي)') : '')); }); }
   if (JSON.stringify(cleanBranches(draft.branches)) !== JSON.stringify(cleanBranches(orig.branches))) out.look.push('فروع التوصيل وأماكنها');
   { const a = draft.nawaqesSkip || {}, b = orig.nawaqesSkip || { 'products-torte-preorder': true }; const n = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => !!a[k] !== !!b[k]); if (n.length) out.look.push('أقسام مش تبع النواقص: ' + n.map(k => secTitle(k) + (a[k] ? ' (اتضاف)' : ' (اتشال)')).join('، ')); }
   { const ne = editsDiff(); if (ne) out.look.push('تعديل مباشر على الموقع: ' + ne + ' تغيير (كلام/صور)'); }
@@ -855,6 +938,7 @@ function renderNav() {
     it('zones', 'نطاق التوصيل (الزونات)', '🗺️') +
     it('nawaqes', 'ربط النواقص والطلبات', '⇄', !draft.relay ? '<span class="ct" style="background:var(--line-2)">جديد</span>' : (() => { const n = nwUnmapped(); return n ? `<span class="ct" style="background:#E0A23C;color:#fff" title="أصناف لسه مش مربوطة">${n}</span>` : ''; })()) +
     it('live', 'تعديل مباشر على الموقع', '✎', editsCount() ? `<span class="ct">${editsCount()}</span>` : '') +
+    it('style', 'شكل الموقع', '✨', (() => { const u = cleanUi(draft.ui); return u.look !== 'classic' || u.hero !== 'stack' || u.home !== 'classic' ? '<span class="ct" style="background:var(--gold);color:var(--deep)">جديد</span>' : ''; })()) +
     it('look', 'المظهر والمواسم', '🎨', draft.theme && draft.theme !== 'default' ? '<span class="ct" style="background:var(--gold);color:var(--deep)">' + (THEMES.find(t => t.id === draft.theme) || {}).em + '</span>' : '') +
     it('history', 'سجل الحفظ', '↺') +
     '<div class="nav-label">الأقسام</div>' +
@@ -885,6 +969,7 @@ function render() {
   if (route.v === 'offers') return renderOffers(v);
   if (route.v === 'branches') return renderBranches(v);
   if (route.v === 'zones') return renderZones(v);
+  if (route.v === 'style') return renderStyle(v);
   if (route.v === 'arrange') return renderArrange(v);
   if (route.v === 'sec') {
     const s = allSecs().find(s => s.id === route.sid); if (!s) return go({ v: 'home' });
@@ -1261,6 +1346,248 @@ $('#sbUndo').onclick = async () => {
   draft = clone(orig); refresh(); toast('رجعنا لآخر نسخة محفوظة');
 };
 
+/* ================= شكل الموقع: الأشكال + الواجهة + الشريط + الريلز + الأسبوع + المناسبات + العلب ================= */
+const UI_LOOKS = [
+  ['classic', 'الشكل الحالي', 'الأخضر الغامق مع الدهبي — زي ما هو', 'linear-gradient(135deg,#012B32,#00404A 60%,#C2AA62)'],
+  ['cream', 'كريمي فاتح', 'خلفية فاتحة وصور مربعة كبيرة', 'linear-gradient(135deg,#FFFFFF,#F6EBDD 60%,#EFDFC9)'],
+  ['quick', 'طلب سريع', 'منتجين جنب بعض وزرار + للإضافة', 'repeating-linear-gradient(90deg,#00404A 0 46%,#FBF8F3 46% 54%)'],
+  ['insta', 'ستايل إنستجرام', 'الأقسام دواير وكل منتج بوست', 'radial-gradient(circle at 30% 40%,#C2AA62 0 16%,transparent 17%),radial-gradient(circle at 70% 40%,#00404A 0 16%,transparent 17%),#fff'],
+  ['dark', 'داكن فاخر', 'شوكولاتة غامق ودهبي — حلو بالليل ورمضان', 'linear-gradient(135deg,#120C08,#3A2718 60%,#C2AA62)'],
+  ['pastel', 'باستيل', 'كل قسم بلون هادي خاص بيه', 'linear-gradient(135deg,#FCE4EC,#FFF3E0 50%,#E0F2F1)'],
+  ['magazine', 'مجلة', 'بسيط وفخم — صور كبيرة وكلام قليل', 'linear-gradient(135deg,#FAF8F4 60%,#1d2b2d 60%)'],
+  ['playful', 'مرح', 'كروت مايلة بحواف واضحة ورسومات', 'repeating-linear-gradient(-45deg,#FFF8EC 0 12px,#F4E6C8 12px 14px)']];
+const UI_HEROS = [
+  ['stack', 'الحالي (صور مايلة)', 'الصور المايلة جنب الشعار'],
+  ['photo', 'صورة كاملة', 'صورة بعرض الشاشة والكلام فوقها، وبتتغير لوحدها'],
+  ['closeup', 'صورة مقرّبة بملء الشاشة', 'صورة منتج مالية الشاشة كلها والكلام تحت'],
+  ['slider', 'سلايدر', 'صور كبيرة بتقلب لوحدها وتحتها الشعار'],
+  ['search', 'مختصر + بحث', 'بحث كبير ودواير الأقسام'],
+  ['mosaic', 'موزاييك', 'الصور مترتبة شبكة'],
+  ['video', 'فيديو في الخلفية', 'فيديو mp4 أو يوتيوب بيشتغل من غير صوت']];
+const UI_HOMES = [
+  ['classic', 'الحالية', 'الواجهة والأقسام زي ما هما', 'linear-gradient(135deg,#012B32,#00404A 60%,#C2AA62)'],
+  ['mag', 'مجلة فاخرة', 'صورة كبيرة وخط فخم وأقسام بأقواس', 'linear-gradient(90deg,#FAF6EF 50%,#E8B36A 50%)'],
+  ['cats', 'الأقسام أولاً', 'كل الأقسام بصور كبيرة من أول نظرة', 'repeating-linear-gradient(90deg,#C98E4A 0 30%,#F4EFE3 30% 34%,#8A5A2B 34% 64%,#F4EFE3 64% 68%)'],
+  ['app', 'شكل التطبيق', 'زي تطبيقات الأكل: سلايدر ودواير وقايمة وشريط سلة', 'radial-gradient(circle at 20% 70%,#C2AA62 0 9%,transparent 10%),radial-gradient(circle at 45% 70%,#C2AA62 0 9%,transparent 10%),radial-gradient(circle at 70% 70%,#C2AA62 0 9%,transparent 10%),linear-gradient(#E8B36A 0 45%,#fff 45%)'],
+  ['dark', 'داكن سينمائي', 'تورتة مالية الشاشة وشريط دهبي وريلز', 'linear-gradient(0deg,#120C08 30%,#5A3A22)'],
+  ['fun', 'مرح ملوّن', 'كروت مايلة وكل مجموعة بلون', 'linear-gradient(90deg,#FFE9C7 33%,#DDF3EE 33% 66%,#F3E6FF 66%)']];
+const OCC_DEFAULT = [['🎂', 'عيد ميلاد'], ['💍', 'خطوبة وفرح'], ['🍽️', 'عزومة'], ['🌙', 'رمضان'], ['🎁', 'هدية'], ['🎓', 'نجاح']];
+function cleanUi(x) {
+  x = x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+  const ids = a => [...new Set((Array.isArray(a) ? a : []).map(n => cleanTxt(n, 80)).filter(Boolean))];
+  const url = u => { u = String(u || '').trim().slice(0, 400); return /^https:\/\/[^\s"'<>]+$/.test(u) ? u : ''; };
+  const num = (v, lo, hi, d) => { v = Math.round(+v); return isFinite(v) && v >= lo && v <= hi ? v : d; };
+  const out = {
+    look: UI_LOOKS.some(l => l[0] === x.look) ? x.look : 'classic',
+    home: UI_HOMES.some(l => l[0] === x.home) ? x.home : 'classic',
+    best: { title: cleanTxt(x.best && x.best.title, 30), items: ids(x.best && x.best.items).slice(0, 8) },
+    hero: UI_HEROS.some(h => h[0] === x.hero) ? x.hero : 'stack',
+    heroSlides: (Array.isArray(x.heroSlides) ? x.heroSlides : []).slice(0, 8).map(s => ({ name: cleanTxt(s && s.name, 80), img: imgPathOk(s && s.img) ? s.img : '', caption: cleanTxt(s && s.caption, 30), sid: cleanTxt(s && s.sid, 40) })).filter(s => s.name || s.img),
+    heroSpeed: num(x.heroSpeed, 3, 20, 5), heroVideo: url(x.heroVideo), heroText: cleanTxt(x.heroText, 160) };
+  const m = x.marquee || {};
+  out.marquee = { on: !!m.on, items: (Array.isArray(m.items) ? m.items : []).map(t => cleanTxt(t, 40)).filter(Boolean).slice(0, 20), speed: num(m.speed, 10, 90, 30) };
+  const r = x.reels || {}, ri = r.items && typeof r.items === 'object' && !Array.isArray(r.items) ? r.items : {};
+  out.reels = { on: r.on !== false, strip: r.strip !== false, title: cleanTxt(r.title, 30), sub: cleanTxt(r.sub, 100), items: {} };
+  Object.keys(ri).slice(0, 60).forEach(n => { const k = cleanTxt(n, 80), u = url(ri[n] && ri[n].url); if (k) out.reels.items[k] = { url: u, on: !!(ri[n] && ri[n].on !== false && u) }; });
+  const w = x.weekly || {};
+  out.weekly = { on: !!w.on, title: cleanTxt(w.title, 30), sub: cleanTxt(w.sub, 100), items: ids(w.items).slice(0, 8) };
+  const o = x.occasions || {};
+  out.occasions = { on: !!o.on, title: cleanTxt(o.title, 30), sub: cleanTxt(o.sub, 100),
+    list: (Array.isArray(o.list) ? o.list : []).slice(0, 12).map(q => ({ id: cleanTxt(q && q.id, 20) || ('o' + Math.random().toString(36).slice(2, 7)), name: cleanTxt(q && q.name, 30), emoji: String(q && q.emoji || '🎁').trim().slice(0, 8), items: ids(q && q.items).slice(0, 60) })).filter(q => q.name) };
+  const b = x.boxes || {};
+  out.boxes = { on: !!b.on, title: cleanTxt(b.title, 30), sub: cleanTxt(b.sub, 100),
+    list: (Array.isArray(b.list) ? b.list : []).slice(0, 8).map(q => ({ id: cleanTxt(q && q.id, 20) || ('b' + Math.random().toString(36).slice(2, 7)), name: cleanTxt(q && q.name, 40), count: num(q && q.count, 2, 48, 6), price: Math.max(0, Math.min(100000, Math.round((+(q && q.price) || 0) * 100) / 100)), disc: !!(q && q.disc), items: ids(q && q.items).slice(0, 60) })).filter(q => q.name) };
+  return out;
+}
+let uiOpen = new Set(['home']);
+function renderStyle(v) {
+  const U = draft.ui = cleanUi(draft.ui);
+  const site = `https://${GH.owner.toLowerCase()}.github.io/${GH.repo}/`;
+  const thumb = n => { const p = pByName(n); const im = p ? imgOf(p) : ''; return im ? `<img src="${esc(im)}" alt="">` : '<span class="ph"></span>'; };
+  const sw = (id, on, a, b) => `<button type="button" class="sw ${on ? '' : 'is-off'}" id="${id}"><i></i>${on ? a : b}</button>`;
+  const prodRows = (list, key) => list.map((n, i) => `<div class="list-row">${thumb(n)}<div><div class="nm">${esc(n)}${pByName(n) ? '' : ' <span style="color:var(--err)">(اتمسح)</span>'}</div></div>
+      <span class="end" style="display:flex;gap:6px"><button class="icon-btn" data-mv="${key}|${i}|-1" ${i ? '' : 'disabled style="opacity:.3"'}>↑</button><button class="icon-btn" data-mv="${key}|${i}|1" ${i < list.length - 1 ? '' : 'disabled style="opacity:.3"'}>↓</button><button class="icon-btn del" data-rm="${key}|${i}">✕</button></span></div>`).join('');
+  const sec = (id, title, sub, body) => `<details class="panel st-sec" data-op="${id}" ${uiOpen.has(id) ? 'open' : ''}><summary><h2>${title} <small>${sub}</small></h2></summary>${body}</details>`;
+  const secOpts = sel => `<option value="">— المنتج نفسه —</option>` + allSecs().map(s => `<option value="${esc(s.id)}" ${sel === s.id ? 'selected' : ''}>${esc(shortTitle(s.title))}</option>`).join('');
+  const reelNames = Object.keys(U.reels.items);
+  v.innerHTML = `<div class="page-h"><div><h1>شكل الموقع</h1><p>اختار شكل المنيو وشكل الواجهة، وفعّل الأقسام الجديدة. الشكل الحالي فاضل زي ما هو لحد ما تختار غيره وتحفظ. دوس «👁 معاينة» علشان تشوف أي شكل على الموقع قبل ما تحفظ.</p></div></div>
+  ${sec('home', '🏠 شكل الصفحة الرئيسية', 'بيغيّر أول الموقع كله (الواجهة والأقسام) — المنتجات والسلة زي ما هما', `<div class="st-cards">${UI_HOMES.map(l => `<div class="st-card ${U.home === l[0] ? 'on' : ''}" data-home="${l[0]}" role="button" tabindex="0"><span class="st-prev" style="background:${l[3]}"></span><b>${esc(l[1])}</b><small>${esc(l[2])}</small>${U.home === l[0] ? '<i>✓ مفعّل</i>' : ''}<a class="st-pv" href="${site}?home=${l[0]}" target="_blank" rel="noopener">👁 معاينة</a></div>`).join('')}</div>
+    <p class="hint" style="margin-top:10px">«شكل الواجهة» تحت بيشتغل مع الصفحة الرئيسية «الحالية» بس. السلايدر والصور في الأشكال الجديدة بتاخد «صور الواجهة».</p>
+    <div class="th-grid"><label>عنوان «الأكثر طلباً»<input class="field" id="bsTitle" maxlength="30" value="${esc(U.best.title)}" placeholder="الأكثر طلباً"></label></div>
+    <label class="lbl-b">أصناف «الأكثر طلباً» <small style="font-weight:600;color:var(--muted)">— لحد 8. لو فاضية: أول صنف من كل قسم</small></label>
+    <div class="fr-list">${prodRows(U.best.items, 'best') || '<p class="hint">مفيش أصناف — هيتعرض أول صنف من كل قسم.</p>'}</div>
+    ${U.best.items.length < 8 ? '<button class="btn ghost" id="bsAdd" style="margin-top:10px">＋ إضافة أصناف</button>' : ''}`)}
+  ${sec('look', '🎨 شكل المنيو', 'بيغيّر شكل الصفحة والمنتجات كلها', `<div class="st-cards">${UI_LOOKS.map(l => `<div class="st-card ${U.look === l[0] ? 'on' : ''}" data-look="${l[0]}" role="button" tabindex="0"><span class="st-prev" style="background:${l[3]}"></span><b>${esc(l[1])}</b><small>${esc(l[2])}</small>${U.look === l[0] ? '<i>✓ مفعّل</i>' : ''}<a class="st-pv" href="${site}?look=${l[0]}&hero=${U.hero}" target="_blank" rel="noopener">👁 معاينة</a></div>`).join('')}</div>`)}
+  ${sec('hero', '🖼️ شكل الواجهة', 'الجزء اللي في أول الموقع', `<div class="st-cards">${UI_HEROS.map(h => `<div class="st-card ${U.hero === h[0] ? 'on' : ''}" data-hero="${h[0]}" role="button" tabindex="0"><span class="st-prev st-h-${h[0]}"><span></span></span><b>${esc(h[1])}</b><small>${esc(h[2])}</small>${U.hero === h[0] ? '<i>✓ مفعّل</i>' : ''}<a class="st-pv" href="${site}?look=${U.look}&hero=${h[0]}" target="_blank" rel="noopener">👁 معاينة</a></div>`).join('')}</div>
+    <div class="th-grid">
+      <label>الجملة تحت الشعار (فاضي = الجملة الحالية)<input class="field" id="uiText" maxlength="160" value="${esc(U.heroText)}" placeholder="كنافة وبسبوسة بالكيلو، تورت وجاتوه..."></label>
+      <label>كل كام ثانية الصورة تتغير<input class="field" type="number" min="3" max="20" id="uiSpeed" value="${U.heroSpeed}"></label>
+      <label style="grid-column:1/-1">لينك الفيديو (لشكل «فيديو في الخلفية») — mp4 مباشر أو يوتيوب<input class="field" id="uiVideo" dir="ltr" value="${esc(U.heroVideo)}" placeholder="https://.../video.mp4 أو https://youtube.com/shorts/..."></label>
+    </div>
+    <label class="lbl-b">صور الواجهة (للصورة الكاملة والمقرّبة والسلايدر) <small style="font-weight:600;color:var(--muted)">— لو فاضية بتاخد «صور أول الموقع» من صفحة واجهة الموقع</small></label>
+    <div class="fr-list">${U.heroSlides.map((x, i) => { const src = x.img ? srcFor(x.img) : (pByName(x.name) ? imgOf(pByName(x.name)) : ''); return `<div class="list-row st-slide">${src ? `<img src="${esc(src)}" alt="">` : '<span class="ph"></span>'}
+      <div style="flex:1;display:grid;gap:6px"><b>${x.img ? '📷 صورة مرفوعة' : esc(x.name)}</b><div style="display:flex;gap:6px;flex-wrap:wrap"><input class="field" data-scap="${i}" maxlength="30" value="${esc(x.caption)}" placeholder="كلمة على الصورة" style="flex:1;min-width:140px"><select class="field" data-ssid="${i}" style="flex:1;min-width:140px" title="لما العميل يدوس على الصورة يروح لـ">${secOpts(x.sid)}</select></div></div>
+      <span class="end" style="display:flex;gap:6px"><button class="icon-btn" data-mv="slides|${i}|-1" ${i ? '' : 'disabled style="opacity:.3"'}>↑</button><button class="icon-btn" data-mv="slides|${i}|1" ${i < U.heroSlides.length - 1 ? '' : 'disabled style="opacity:.3"'}>↓</button><button class="icon-btn del" data-rm="slides|${i}">✕</button></span></div>`; }).join('') || '<p class="hint">مفيش صور مخصوصة — هتتاخد صور أول الموقع.</p>'}</div>
+    ${U.heroSlides.length < 8 ? `<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn ghost" id="uiSlAdd">🍰 صورة من المنتجات</button><label class="btn ghost" style="cursor:pointer">📷 ارفع صورة<input type="file" accept="image/jpeg,image/png,image/webp" id="uiSlUp" hidden></label></div>` : ''}`)}
+  ${sec('mq', '🎞️ الشريط المتحرك', 'شريط دهبي بيلف تحت الواجهة', `${sw('mqOn', U.marquee.on, 'الشريط ظاهر', 'الشريط مخفي')}
+    <div class="th-grid"><label style="grid-column:1/-1">الكلام اللي فيه — كل جملة في سطر (فاضي = أسماء الأقسام، ولو الجملة اسم قسم بتفتحه)<textarea class="field" id="mqItems" rows="4" placeholder="كنافة&#10;بسبوسة&#10;خصم 10% على أول طلب">${esc(U.marquee.items.join('\n'))}</textarea></label>
+    <label>السرعة (ثواني للفة — أقل = أسرع)<input class="field" type="number" min="10" max="90" id="mqSpeed" value="${U.marquee.speed}"></label></div>`)}
+  ${sec('reels', '🎬 الريلز', reelNames.length + ' فيديو', `<div style="display:flex;gap:18px;flex-wrap:wrap">${sw('rlOn', U.reels.on, 'الريلز ظاهرة على الموقع', 'الريلز مخفية')}${sw('rlStrip', U.reels.strip, 'شريط الريلز في الرئيسية ظاهر', 'شريط الريلز مخفي')}</div>
+    <div class="th-grid"><label>عنوان الشريط<input class="field" id="rlTitle" maxlength="30" value="${esc(U.reels.title)}" placeholder="ريلز سمايل"></label><label>الجملة تحته<input class="field" id="rlSub" maxlength="100" value="${esc(U.reels.sub)}" placeholder="اتفرج على الحلويات وهي بتتعمل"></label></div>
+    <p class="hint" style="margin-top:10px">حط لينك الريل من إنستجرام أو تيك توك أو يوتيوب شورتس أو فيسبوك. المنتج اللي ليه فيديو بيظهر على صورته زرار «▶ فيديو».</p>
+    <div class="fr-list">${reelNames.map(n => { const r = U.reels.items[n]; return `<div class="list-row">${thumb(n)}<div style="flex:1;display:grid;gap:6px"><b>${esc(n)}${pByName(n) ? '' : ' <span style="color:var(--err)">(اتمسح)</span>'}</b><input class="field" dir="ltr" data-rurl="${esc(n)}" value="${esc(r.url)}" placeholder="https://www.instagram.com/reel/..."></div>
+      <span class="end" style="display:flex;gap:8px;align-items:center"><button type="button" class="mini-sw ${r.on ? '' : 'is-off'}" data-ron="${esc(n)}">${r.on ? 'ظاهر' : 'مخفي'}</button><button class="icon-btn del" data-rdel="${esc(n)}">✕</button></span></div>`; }).join('') || '<p class="hint">مفيش فيديوهات لسه.</p>'}</div>
+    <button class="btn ghost" id="rlAdd" style="margin-top:10px">＋ إضافة فيديو لمنتجات</button>`)}
+  ${sec('weekly', '⭐ مختارات الأسبوع', 'أصناف بصور كبيرة في الرئيسية — غيّرها كل أسبوع', `${sw('wkOn', U.weekly.on, 'القسم ظاهر', 'القسم مخفي')}
+    <div class="th-grid"><label>العنوان<input class="field" id="wkTitle" maxlength="30" value="${esc(U.weekly.title)}" placeholder="مختارات الأسبوع"></label><label>الجملة تحته<input class="field" id="wkSub" maxlength="100" value="${esc(U.weekly.sub)}" placeholder="أصناف مختارة بعناية — بتتغير كل أسبوع"></label></div>
+    <div class="fr-list">${prodRows(U.weekly.items, 'weekly') || '<p class="hint">مفيش أصناف لسه.</p>'}</div>
+    ${U.weekly.items.length < 8 ? '<button class="btn ghost" id="wkAdd" style="margin-top:10px">＋ إضافة أصناف</button>' : '<p class="hint">وصلت لأقصى عدد (8).</p>'}`)}
+  ${sec('occ', '🎁 اطلب حسب المناسبة', U.occasions.list.length + ' مناسبة', `${sw('ocOn', U.occasions.on, 'القسم ظاهر', 'القسم مخفي')}
+    <div class="th-grid"><label>العنوان<input class="field" id="ocTitle" maxlength="30" value="${esc(U.occasions.title)}" placeholder="اطلب حسب المناسبة"></label><label>الجملة تحته<input class="field" id="ocSub" maxlength="100" value="${esc(U.occasions.sub)}" placeholder="اختار المناسبة وإحنا نجمّعلك الأصناف"></label></div>
+    <div class="st-occ">${U.occasions.list.map((o, i) => `<div class="st-oc"><input class="field st-em" data-oem="${i}" value="${esc(o.emoji)}" maxlength="8"><input class="field" data-onm="${i}" value="${esc(o.name)}" maxlength="30" placeholder="اسم المناسبة">
+      <button class="btn sm ghost" data-oadd="${i}">🍰 الأصناف (${o.items.length})</button><button class="icon-btn del" data-odel="${i}">✕</button>
+      ${o.items.length ? `<div class="st-chips">${o.items.map((n, j) => `<span>${esc(n)}<button data-oir="${i}|${j}" aria-label="شيل">✕</button></span>`).join('')}</div>` : ''}</div>`).join('')}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn ghost" id="ocNew">＋ مناسبة جديدة</button>${U.occasions.list.length ? '' : '<button class="btn ghost" id="ocDef">✨ حط المناسبات المقترحة</button>'}</div>`)}
+  ${sec('box', '📦 اعمل علبتك', U.boxes.list.length + ' علبة', `${sw('bxOn', U.boxes.on, 'القسم ظاهر', 'القسم مخفي')}
+    <div class="th-grid"><label>العنوان<input class="field" id="bxTitle" maxlength="30" value="${esc(U.boxes.title)}" placeholder="اعمل علبتك"></label><label>الجملة تحته<input class="field" id="bxSub" maxlength="100" value="${esc(U.boxes.sub)}" placeholder="اختار القطع اللي بتحبها في علبة واحدة بسعر ثابت"></label></div>
+    <p class="hint" style="margin-top:10px">العميل بيختار عدد القطع من الأصناف اللي انت تحددها، والعلبة بتتضاف للسلة بسعرها الثابت، وتفاصيل القطع بتتكتب في رسالة الواتساب.</p>
+    <div class="st-occ">${U.boxes.list.map((b, i) => `<div class="st-oc"><input class="field" data-bnm="${i}" value="${esc(b.name)}" maxlength="40" placeholder="اسم العلبة (مثلاً: علبة جاتوه 6 قطع)" style="flex:2;min-width:180px">
+      <label class="st-mini">عدد القطع<input class="field" type="number" min="2" max="48" data-bct="${i}" value="${b.count}"></label><label class="st-mini">السعر<input class="field" type="number" min="0" step="0.5" data-bpr="${i}" value="${b.price || ''}"></label>
+      <button type="button" class="mini-sw ${b.disc ? '' : 'is-off'}" data-bdisc="${i}" title="لو مقفولة: أي عرض أو كوبون أو خصم أول طلب مش بيتحسب على العلبة">${b.disc ? 'الخصومات شغالة عليها' : 'الخصومات مقفولة عليها'}</button>
+      <button class="btn sm ghost" data-badd="${i}">🍰 الأصناف (${b.items.length})</button><button class="icon-btn del" data-bdel="${i}">✕</button>
+      ${!(b.price > 0) ? '<small style="color:var(--err);width:100%">⚠ حط سعر للعلبة — من غير سعر مش هتظهر</small>' : ''}
+      ${b.items.length ? `<div class="st-chips">${b.items.map((n, j) => `<span>${esc(n)}<button data-bir="${i}|${j}" aria-label="شيل">✕</button></span>`).join('')}</div>` : ''}</div>`).join('')}</div>
+    <button class="btn ghost" id="bxNew" style="margin-top:10px">＋ علبة جديدة</button>`)}`;
+  const re = () => { refresh(false); renderStyle(v); };
+  $$('details[data-op]', v).forEach(d => d.ontoggle = () => { d.open ? uiOpen.add(d.dataset.op) : uiOpen.delete(d.dataset.op); });
+  $$('.st-card[data-look]', v).forEach(c => c.onclick = e => { if (e.target.closest('.st-pv')) return; U.look = c.dataset.look; re(); });
+  $$('.st-card[data-hero]', v).forEach(c => c.onclick = e => { if (e.target.closest('.st-pv')) return; U.hero = c.dataset.hero; re(); });
+  $('#uiText', v).oninput = e => { U.heroText = e.target.value; refresh(false); };
+  $('#uiSpeed', v).onchange = e => { U.heroSpeed = +e.target.value; re(); };
+  $('#uiVideo', v).onchange = e => { U.heroVideo = e.target.value.trim(); if (U.heroVideo && !/^https:\/\//.test(U.heroVideo)) toast('اللينك لازم يبدأ بـ https://', 'err'); re(); };
+  const lists = { slides: U.heroSlides, weekly: U.weekly.items, best: U.best.items };
+  $$('.st-card[data-home]', v).forEach(c => c.onclick = e => { if (e.target.closest('.st-pv')) return; U.home = c.dataset.home; re(); });
+  $('#bsTitle', v).oninput = e => { U.best.title = e.target.value; refresh(false); };
+  const ba = $('#bsAdd', v); if (ba) ba.onclick = () => pickProducts({ title: 'اختار «الأكثر طلباً»', multi: true, exclude: U.best.items, onDone: ns => { U.best.items = U.best.items.concat(ns).slice(0, 8); re(); } });
+  $$('[data-mv]', v).forEach(b => b.onclick = () => { const [k, i, d] = b.dataset.mv.split('|'), L = lists[k], a = +i, c = a + +d; [L[a], L[c]] = [L[c], L[a]]; re(); });
+  $$('[data-rm]', v).forEach(b => b.onclick = () => { const [k, i] = b.dataset.rm.split('|'); lists[k].splice(+i, 1); re(); });
+  $$('[data-scap]', v).forEach(i => i.oninput = () => { U.heroSlides[+i.dataset.scap].caption = i.value; refresh(false); });
+  $$('[data-ssid]', v).forEach(i => i.onchange = () => { U.heroSlides[+i.dataset.ssid].sid = i.value; refresh(false); });
+  const sa = $('#uiSlAdd', v); if (sa) sa.onclick = () => pickProducts({ title: 'اختار المنتجات اللي صورها هتظهر في الواجهة', multi: true, onDone: ns => { ns.forEach(n => { const p = pByName(n); U.heroSlides.push({ name: n, img: '', caption: p ? secTitle(p.sid) : '', sid: '' }); }); U.heroSlides = U.heroSlides.slice(0, 8); re(); } });
+  const su = $('#uiSlUp', v); if (su) su.onchange = async () => { const f = su.files[0]; if (!f) return; toast('جاري رفع الصورة...'); const j = await uploadImage(f); if (!j.ok) return toast(j.error || 'الرفع فشل', 'err'); U.heroSlides.push({ name: '', img: j.path, caption: '', sid: '' }); re(); toast('الصورة اترفعت ✓', 'ok'); };
+  const tog = (id, fn) => { const b = $('#' + id, v); if (b) b.onclick = () => { fn(); re(); }; };
+  tog('mqOn', () => U.marquee.on = !U.marquee.on);
+  $('#mqItems', v).onchange = e => { U.marquee.items = e.target.value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 20); re(); };
+  $('#mqSpeed', v).onchange = e => { U.marquee.speed = +e.target.value; re(); };
+  tog('rlOn', () => U.reels.on = !U.reels.on); tog('rlStrip', () => U.reels.strip = !U.reels.strip);
+  $('#rlTitle', v).oninput = e => { U.reels.title = e.target.value; refresh(false); };
+  $('#rlSub', v).oninput = e => { U.reels.sub = e.target.value; refresh(false); };
+  $$('[data-rurl]', v).forEach(i => i.onchange = () => { const r = U.reels.items[i.dataset.rurl], u = i.value.trim(); if (u && !/^https:\/\//.test(u)) { toast('اللينك لازم يبدأ بـ https://', 'err'); return; } r.url = u; r.on = !!u; re(); });
+  $$('[data-ron]', v).forEach(b => b.onclick = () => { const r = U.reels.items[b.dataset.ron]; if (!r.url) return toast('حط لينك الفيديو الأول', 'err'); r.on = !r.on; re(); });
+  $$('[data-rdel]', v).forEach(b => b.onclick = () => { delete U.reels.items[b.dataset.rdel]; re(); });
+  $('#rlAdd', v).onclick = () => pickProducts({ title: 'اختار المنتجات اللي هتحطلها فيديو', multi: true, exclude: reelNames, onDone: ns => { ns.forEach(n => { U.reels.items[n] = { url: '', on: false }; }); uiOpen.add('reels'); re(); toast('حط لينك الفيديو لكل منتج', 'ok'); } });
+  tog('wkOn', () => U.weekly.on = !U.weekly.on);
+  $('#wkTitle', v).oninput = e => { U.weekly.title = e.target.value; refresh(false); };
+  $('#wkSub', v).oninput = e => { U.weekly.sub = e.target.value; refresh(false); };
+  const wa = $('#wkAdd', v); if (wa) wa.onclick = () => pickProducts({ title: 'اختار مختارات الأسبوع', multi: true, exclude: U.weekly.items, onDone: ns => { U.weekly.items = U.weekly.items.concat(ns).slice(0, 8); re(); } });
+  tog('ocOn', () => U.occasions.on = !U.occasions.on);
+  $('#ocTitle', v).oninput = e => { U.occasions.title = e.target.value; refresh(false); };
+  $('#ocSub', v).oninput = e => { U.occasions.sub = e.target.value; refresh(false); };
+  $$('[data-oem]', v).forEach(i => i.onchange = () => { U.occasions.list[+i.dataset.oem].emoji = i.value.trim() || '🎁'; re(); });
+  $$('[data-onm]', v).forEach(i => i.onchange = () => { U.occasions.list[+i.dataset.onm].name = i.value.trim() || U.occasions.list[+i.dataset.onm].name; re(); });
+  $$('[data-odel]', v).forEach(b => b.onclick = async () => { const o = U.occasions.list[+b.dataset.odel]; if (!await confirmBox('مسح مناسبة', `تمسح «${esc(o.name)}»؟`, 'مسح', true)) return; U.occasions.list.splice(+b.dataset.odel, 1); re(); });
+  $$('[data-oadd]', v).forEach(b => b.onclick = () => { const o = U.occasions.list[+b.dataset.oadd]; pickProducts({ title: `أصناف «${o.name}»`, multi: true, exclude: o.items, onDone: ns => { o.items = o.items.concat(ns).slice(0, 60); re(); } }); });
+  $$('[data-oir]', v).forEach(b => b.onclick = () => { const [i, j] = b.dataset.oir.split('|'); U.occasions.list[+i].items.splice(+j, 1); re(); });
+  $('#ocNew', v).onclick = () => { U.occasions.list.push({ id: 'o' + rid().slice(0, 8), name: 'مناسبة جديدة', emoji: '🎁', items: [] }); re(); };
+  const od = $('#ocDef', v); if (od) od.onclick = () => { U.occasions.list = OCC_DEFAULT.map(([e, n]) => ({ id: 'o' + rid().slice(0, 8), name: n, emoji: e, items: [] })); re(); toast('ضيف أصناف لكل مناسبة', 'ok'); };
+  tog('bxOn', () => U.boxes.on = !U.boxes.on);
+  $('#bxTitle', v).oninput = e => { U.boxes.title = e.target.value; refresh(false); };
+  $('#bxSub', v).oninput = e => { U.boxes.sub = e.target.value; refresh(false); };
+  $$('[data-bnm]', v).forEach(i => i.onchange = () => { U.boxes.list[+i.dataset.bnm].name = i.value.trim() || U.boxes.list[+i.dataset.bnm].name; re(); });
+  $$('[data-bct]', v).forEach(i => i.onchange = () => { U.boxes.list[+i.dataset.bct].count = +i.value; re(); });
+  $$('[data-bpr]', v).forEach(i => i.onchange = () => { U.boxes.list[+i.dataset.bpr].price = +i.value; re(); });
+  $$('[data-bdisc]', v).forEach(b => b.onclick = () => { const o = U.boxes.list[+b.dataset.bdisc]; o.disc = !o.disc; re(); });
+  $$('[data-bdel]', v).forEach(b => b.onclick = async () => { const o = U.boxes.list[+b.dataset.bdel]; if (!await confirmBox('مسح علبة', `تمسح «${esc(o.name)}»؟`, 'مسح', true)) return; U.boxes.list.splice(+b.dataset.bdel, 1); re(); });
+  $$('[data-badd]', v).forEach(b => b.onclick = () => { const o = U.boxes.list[+b.dataset.badd]; pickProducts({ title: `الأصناف اللي ينفع تتحط في «${o.name}»`, multi: true, exclude: o.items, onDone: ns => { o.items = o.items.concat(ns).slice(0, 60); re(); } }); });
+  $$('[data-bir]', v).forEach(b => b.onclick = () => { const [i, j] = b.dataset.bir.split('|'); U.boxes.list[+i].items.splice(+j, 1); re(); });
+  $('#bxNew', v).onclick = () => { U.boxes.list.push({ id: 'b' + rid().slice(0, 8), name: 'علبة ' + (U.boxes.list.length + 1), count: 6, price: 0, items: [] }); re(); };
+}
+
+/* ================= حركة وخلفيات الموسم ================= */
+const FX_LIB = [['snow', '❄️ تلج'], ['star', '✨ نجوم'], ['crescent', '🌙 هلال'], ['lantern', '🏮 فوانيس'], ['balloon', '🎈 بلالين'], ['kahk', '🍪 كعك'], ['biscuit', '🥮 بسكوت'],
+  ['sheep', '🐑 خرفان'], ['heart', '❤️ قلوب'], ['petal', '🌸 ورق ورد'], ['flower', '🌼 ورد'], ['egg', '🥚 بيض ملون'], ['confetti', '🎊 قصاقيص'], ['bubble', '🫧 فقاعات'], ['gift', '🎁 هدايا']];
+const FX_DEF = { ramadan: ['lantern', 'star', 'crescent'], eid: ['balloon', 'kahk', 'biscuit'], adha: ['sheep', 'star', 'crescent'], newyear: ['snow', 'star', 'confetti'], valentine: ['heart', 'petal'],
+  mothers: ['flower', 'petal', 'heart'], spring: ['flower', 'egg', 'petal'], summer: ['bubble', 'star'], winter: ['snow'], mawlid: ['confetti', 'lantern', 'star'] };
+const fxPathOk = p => /^uploads\/[\w-]+\.(gif|png|webp|jpe?g)$/i.test(p || '');
+function cleanFx(x) {
+  x = x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+  const out = { mode: ['page', 'hero', 'off'].includes(x.mode) ? x.mode : 'page', amount: [1, 2, 3].includes(+x.amount) ? +x.amount : 2, per: {} };
+  const per = x.per && typeof x.per === 'object' && !Array.isArray(x.per) ? x.per : {};
+  Object.keys(per).slice(0, 40).forEach(k => { if (!/^[a-z][a-z0-9]{1,24}$/i.test(k)) return; const p = per[k] || {};
+    const o = { items: [...new Set((Array.isArray(p.items) ? p.items : []).filter(i => FX_LIB.some(l => l[0] === i)))], dir: ['auto', 'down', 'up'].includes(p.dir) ? p.dir : 'auto', speed: [1, 2, 3].includes(+p.speed) ? +p.speed : 2,
+      imgs: (Array.isArray(p.imgs) ? p.imgs : []).filter(fxPathOk).slice(0, 6), bg: fxPathOk(p.bg) ? p.bg : '', bgWhere: p.bgWhere === 'page' ? 'page' : 'hero', bgOp: Math.max(.05, Math.min(1, Math.round((+p.bgOp || .35) * 100) / 100)), off: !!p.off };
+    if (o.items.length || o.imgs.length || o.bg || o.dir !== 'auto' || o.speed !== 2 || o.off) out.per[k] = o; });
+  return out;
+}
+// رفع صورة زي ما هي (من غير تصغير) علشان الصور المتحركة GIF تفضل متحركة
+async function uploadRaw(file, maxMB) {
+  const ext = ({ 'image/gif': 'gif', 'image/png': 'png', 'image/webp': 'webp', 'image/jpeg': 'jpg' })[file.type];
+  if (!ext) return { error: 'نوع الصورة لازم يكون GIF أو PNG أو WEBP أو JPG' };
+  if (file.size > maxMB * 1048576) return { error: `الصورة أكبر من ${maxMB} ميجا — صغّرها الأول` };
+  const name = [...crypto.getRandomValues(new Uint8Array(10))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const path = 'uploads/' + name + '.' + ext;
+  const r = await gh('/contents/' + path, { method: 'PUT', body: { message: 'لوحة التحكم: صورة موسم', content: bytesToB64(new Uint8Array(await file.arrayBuffer())), branch: GH.branch } });
+  if (!r.ok) return { error: ghErr(r) };
+  preview[path] = URL.createObjectURL(file);
+  return { ok: true, path };
+}
+let fxSel = '', fxLast = null;
+function fxPanel() {
+  const F = draft.fx = cleanFx(draft.fx), all = allThemes().filter(t => t.id !== 'default');
+  if (draft.theme !== fxLast) { fxLast = draft.theme; if (draft.theme && draft.theme !== 'default') fxSel = draft.theme; }
+  if (!fxSel || !all.some(t => t.id === fxSel)) fxSel = draft.theme && draft.theme !== 'default' ? draft.theme : (all[0] || {}).id;
+  const th = all.find(t => t.id === fxSel) || {}, p = F.per[fxSel] || {}, items = p.items && p.items.length ? p.items : (FX_DEF[fxSel] || ['star']);
+  const seg = (id, val, opts) => `<span class="seg" id="${id}">${opts.map(o => `<button type="button" data-v="${o[0]}" class="${String(val) === String(o[0]) ? 'on' : ''}">${o[1]}</button>`).join('')}</span>`;
+  const site = `https://${GH.owner.toLowerCase()}.github.io/${GH.repo}/?season=${fxSel}`;
+  return `<section class="panel" style="margin-bottom:18px" id="fxPanel"><h2>✨ حركة وخلفيات الموسم <small>حاجات بتنزل أو تطلع على الموقع وقت الموسم — بتظهر بس لما يكون فيه موسم شغال</small></h2>
+    <div class="fx-row"><b>مكان الحركة</b>${seg('fxMode', F.mode, [['page', 'الصفحة كلها'], ['hero', 'الواجهة بس'], ['off', 'من غير حركة']])}</div>
+    <div class="fx-row"><b>الكمية</b>${seg('fxAmt', F.amount, [[1, 'خفيفة'], [2, 'متوسطة'], [3, 'كتير']])}</div>
+    <div class="fx-row"><b>عدّل موسم</b><select class="field" id="fxTh" style="max-width:260px">${all.map(t => `<option value="${t.id}" ${t.id === fxSel ? 'selected' : ''}>${esc(t.em === 'S' ? '' : t.em)} ${esc(t.name)}${draft.theme === t.id ? ' (شغال دلوقتي)' : ''}</option>`).join('')}</select>
+      <a class="st-pv" href="${site}" target="_blank" rel="noopener" style="margin:0">👁 معاينة الموسم ده</a></div>
+    <div class="fx-box">
+      <button type="button" class="sw ${p.off ? 'is-off' : ''}" id="fxOff"><i></i>${p.off ? 'الحركة مقفولة في الموسم ده' : 'الحركة شغالة في الموسم ده'}</button>
+      <label class="lbl-b">إيه اللي يتحرك في «${esc(th.name || '')}»</label>
+      <div class="fx-lib">${FX_LIB.map(l => `<button type="button" class="${items.includes(l[0]) ? 'on' : ''}" data-fxi="${l[0]}">${l[1]}</button>`).join('')}</div>
+      <div class="fx-row"><b>الاتجاه</b>${seg('fxDir', p.dir || 'auto', [['auto', 'تلقائي'], ['down', 'نازل ⬇'], ['up', 'طالع ⬆']])}<b style="margin-right:14px">السرعة</b>${seg('fxSp', p.speed || 2, [[1, 'بطيئة'], [2, 'عادية'], [3, 'سريعة']])}</div>
+      <label class="lbl-b">صور من عندك تتحرك مع الحاجات دي <small style="font-weight:600;color:var(--muted)">— PNG شفاف أو GIF متحرك، لحد 6 صور، كل صورة أقل من 1 ميجا</small></label>
+      <div class="fx-imgs">${(p.imgs || []).map((s, i) => `<span style="background-image:url('${esc(srcFor(s))}')"><button type="button" data-fxdel="${i}" aria-label="مسح">✕</button></span>`).join('')}
+        ${(p.imgs || []).length < 6 ? '<label class="fx-add">＋<input type="file" accept="image/png,image/gif,image/webp" id="fxImg" hidden></label>' : ''}</div>
+      <label class="lbl-b">خلفية للموسم (صورة أو صورة متحركة GIF) <small style="font-weight:600;color:var(--muted)">— لحد 5 ميجا</small></label>
+      ${p.bg ? `<div class="fx-bgp" style="background-image:url('${esc(srcFor(p.bg))}')"><button type="button" class="btn sm ghost" id="fxBgDel">🗑 شيل الخلفية</button></div>
+        <div class="fx-row"><b>مكانها</b>${seg('fxBgW', p.bgWhere || 'hero', [['hero', 'ورا الواجهة'], ['page', 'فوق الصفحة كلها (شفافة)']])}</div>
+        <div class="fx-row"><b>الوضوح</b><input type="range" min="5" max="100" step="5" id="fxBgOp" value="${Math.round((p.bgOp || .35) * 100)}"><span id="fxBgOpV">${Math.round((p.bgOp || .35) * 100)}%</span></div>`
+        : '<label class="btn ghost" style="cursor:pointer;display:inline-flex">📷 ارفع خلفية<input type="file" accept="image/gif,image/png,image/webp,image/jpeg" id="fxBg" hidden></label>'}
+      <div style="margin-top:12px"><button type="button" class="btn sm ghost" id="fxReset">↺ رجّع الموسم ده للافتراضي</button></div>
+    </div></section>`;
+}
+function bindFx(v, again) {
+  const F = draft.fx, cur = () => (F.per[fxSel] = F.per[fxSel] || { items: (FX_DEF[fxSel] || ['star']).slice(), dir: 'auto', speed: 2, imgs: [], bg: '', bgWhere: 'hero', bgOp: .35, off: false });
+  const re = () => { draft.fx = cleanFx(F); refresh(false); again(); };
+  const seg = (id, fn) => $$('#' + id + ' button', v).forEach(b => b.onclick = () => { fn(b.dataset.v); re(); });
+  seg('fxMode', x => F.mode = x); seg('fxAmt', x => F.amount = +x);
+  seg('fxDir', x => cur().dir = x); seg('fxSp', x => cur().speed = +x); seg('fxBgW', x => cur().bgWhere = x);
+  $('#fxTh', v).onchange = e => { fxSel = e.target.value; again(); };
+  $('#fxOff', v).onclick = () => { const p = cur(); p.off = !p.off; re(); };
+  $$('[data-fxi]', v).forEach(b => b.onclick = () => { const p = cur(); if (!p.items || !p.items.length) p.items = (FX_DEF[fxSel] || ['star']).slice(); const k = b.dataset.fxi;
+    p.items = p.items.includes(k) ? p.items.filter(x => x !== k) : p.items.concat(k); if (!p.items.length && !(p.imgs || []).length) { toast('لازم حاجة واحدة على الأقل — أو اقفل الحركة', 'err'); p.items = [k]; } re(); });
+  $$('[data-fxdel]', v).forEach(b => b.onclick = () => { cur().imgs.splice(+b.dataset.fxdel, 1); re(); });
+  const im = $('#fxImg', v); if (im) im.onchange = async () => { const f = im.files[0]; if (!f) return; toast('جاري رفع الصورة...'); const j = await uploadRaw(f, 1); if (!j.ok) return toast(j.error || 'الرفع فشل', 'err'); const p = cur(); p.imgs = (p.imgs || []).concat(j.path); re(); toast('الصورة اترفعت ✓', 'ok'); };
+  const bg = $('#fxBg', v); if (bg) bg.onchange = async () => { const f = bg.files[0]; if (!f) return; toast('جاري رفع الخلفية...'); const j = await uploadRaw(f, 5); if (!j.ok) return toast(j.error || 'الرفع فشل', 'err'); cur().bg = j.path; re(); toast('الخلفية اترفعت ✓', 'ok'); };
+  const bd = $('#fxBgDel', v); if (bd) bd.onclick = () => { cur().bg = ''; re(); };
+  const op = $('#fxBgOp', v); if (op) { op.oninput = () => { $('#fxBgOpV', v).textContent = op.value + '%'; }; op.onchange = () => { cur().bgOp = +op.value / 100; re(); }; }
+  $('#fxReset', v).onclick = () => { delete F.per[fxSel]; re(); };
+}
+
 /* ================= look & seasons ================= */
 function renderLook(v) {
   const a = draft.announce;
@@ -1272,6 +1599,7 @@ function renderLook(v) {
         ${t.custom ? `<span class="tc-acts"><button type="button" class="icon-btn" data-edtheme="${t.id}" title="تعديل">✎</button><button type="button" class="icon-btn del" data-deltheme="${t.id}" title="حذف">🗑</button></span>` : ''}</div>`).join('')}
         <button type="button" class="theme-card tc-new" data-newtheme><span class="tc-prev"><span class="tc-em" style="color:var(--gold)">＋</span></span><b>ثيم جديد من عندك</b><small>اختار الألوان والكلام والزينة</small></button></div>
     </section>
+    ${fxPanel()}
     <section class="panel"><h2>شريط الإعلان <small>بيظهر فوق الموقع للعملاء</small></h2>
       <button type="button" class="sw ${a.on ? '' : 'is-off'}" id="annOn" style="margin-bottom:12px"><i></i>${a.on ? 'الإعلان ظاهر' : 'الإعلان مخفي'}</button>
       <label class="lbl-b" for="annText">نص الإعلان</label>
@@ -1299,6 +1627,7 @@ function renderLook(v) {
   $('#annOn', v).onclick = () => { draft.announce.on = !draft.announce.on; refresh(false); renderLook(v); };
   $('#annText', v).oninput = e => { draft.announce.text = e.target.value; if (e.target.value.trim() && !draft.announce.on) { draft.announce.on = true; const s = $('#annOn', v); s.classList.remove('is-off'); s.lastChild.textContent = 'الإعلان ظاهر'; } refresh(false); paintPrev(); };
   $('#annLink', v).onchange = e => { draft.announce.link = e.target.value; refresh(false); paintPrev(); };
+  bindFx(v, () => { const y = window.scrollY; renderLook(v); window.scrollTo(0, y); });
 }
 
 /* ================= front page: hero photos + «جديد سمايل» ================= */
@@ -1762,6 +2091,8 @@ const ZCOLORS = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#42d4f4
 function cleanZones(x) {
   if (!Array.isArray(x)) return [];
   return x.slice(0, 80).map(z => ({ id: cleanTxt(z && z.id, 20) || ('z' + Math.random().toString(36).slice(2, 8)), name: cleanTxt(z && z.name, 60) || 'زون', branch: cleanTxt(String(z && z.branch || '').replace(/^\s*فرع\s*/, ''), 40), on: !(z && z.on === false),
+    t1: Math.max(0, Math.min(300, Math.round(+(z && z.t1) || 0))), t2: Math.max(0, Math.min(600, Math.round(+(z && z.t2) || 0))),
+    s: [...new Set((Array.isArray(z && z.s) ? z.s : []).map(t => cleanTxt(t, 60)).filter(Boolean))].slice(0, 80),
     poly: zUniq((Array.isArray(z && z.poly) ? z.poly : []).slice(0, 500).map(p => [Math.round(+p[0] * 1e6) / 1e6, Math.round(+p[1] * 1e6) / 1e6]).filter(p => p[0] > 21 && p[0] < 32 && p[1] > 24 && p[1] < 37)) }))
     .filter(z => z.poly.length > 2 || z._draft);
 }
@@ -1811,37 +2142,98 @@ function zSort(poly) { const c = poly.reduce((a, p) => [a[0] + p[0] / poly.lengt
 // مساحة تقريبية بالكيلو المربع
 function zArea(poly) { if (poly.length < 3) return 0; const R = 6371, lat0 = poly.reduce((s, p) => s + p[0], 0) / poly.length * Math.PI / 180;
   const pts = poly.map(p => [p[1] * Math.PI / 180 * R * Math.cos(lat0), p[0] * Math.PI / 180 * R]); let a = 0; for (let i = 0; i < pts.length; i++) { const j = (i + 1) % pts.length; a += pts[i][0] * pts[j][1] - pts[j][0] * pts[i][1]; } return Math.abs(a / 2); }
+// إعدادات الزونات الإضافية: وقت التوصيل الافتراضي + مناطق/محافظات مضافة + مجموعات الفروع
+const ZGROUPS_DEF = [
+  { name: 'إمبابة والوراق', branches: ['طلعت حرب', 'الوراق', 'القومية 1', 'بشتيل', 'السودان'] },
+  { name: 'أرض اللواء وناهيا', branches: ['أرض اللواء', 'ناهيا 2'] },
+  { name: 'شبرا والزيتون', branches: ['المظلات', 'شبرا', 'الزيتون'] }];
+function cleanDz(x) {
+  x = x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+  const n = (v, lo, hi, d) => { v = Math.round(+v); return isFinite(v) && v >= lo && v <= hi ? v : d; };
+  const t1 = n(x.t1, 5, 300, 45), t2 = Math.max(t1, n(x.t2, 5, 600, 60));
+  const cities = {}, src = x.cities && typeof x.cities === 'object' && !Array.isArray(x.cities) ? x.cities : {};
+  Object.keys(src).slice(0, 30).forEach(g => { const gg = cleanTxt(g, 30).replace(/\|/g, ''); if (!gg) return;
+    cities[gg] = [...new Set((Array.isArray(src[g]) ? src[g] : []).map(c => cleanTxt(c, 60).replace(/\|/g, '')).filter(Boolean))].slice(0, 300); });
+  const groups = (Array.isArray(x.groups) ? x.groups : ZGROUPS_DEF).slice(0, 12).map(g => ({ name: cleanTxt(g && g.name, 40) || 'مجموعة',
+    branches: [...new Set((g && Array.isArray(g.branches) ? g.branches : []).map(b => cleanTxt(String(b).replace(/^\s*فرع\s*/, ''), 40)).filter(Boolean))].slice(0, 40) }));
+  return { t1, t2, cities, groups };
+}
+// أقل مسافة (كم) بين حدود زونين — لاكتشاف الفراغ بين زونين جيران
+function zGapKm(a, b) {
+  const lat0 = (a[0][0] + b[0][0]) / 2 * Math.PI / 180, kx = 111.32 * Math.cos(lat0), ky = 110.57;
+  const P = p => [p[1] * kx, p[0] * ky];
+  const seg = (p, s1, s2) => { const [px, py] = P(p), [ax, ay] = P(s1), [bx, by] = P(s2), dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
+    const t = l ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l)) : 0; return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
+  let d = Infinity;
+  const run = (A, B) => A.forEach(p => B.forEach((q, i) => { d = Math.min(d, seg(p, q, B[(i + 1) % B.length])); }));
+  run(a, b); run(b, a); return d;
+}
+function zOverlap(a, b) { return a.some(p => zInPoly(p, b)) || b.some(p => zInPoly(p, a)); }
+function zKml(Z) {
+  const x = s => String(s).replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>زونات توصيل سمايل</name>\n' +
+    Z.filter(z => z.poly.length > 2).map(z => `<Placemark><name>${x(z.name)}</name><description>${x('فرع ' + (z.branch || '؟') + (z.on ? '' : ' — متوقف'))}</description><Polygon><outerBoundaryIs><LinearRing><coordinates>${z.poly.concat([z.poly[0]]).map(p => p[1] + ',' + p[0] + ',0').join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`).join('\n') +
+    '\n</Document></kml>';
+}
+let zOpen = new Set(), zFull = false, zFilter = '', zLabels = true, zBase = 'streets';
 function renderZones(v) {
   const Z = draft.zones || (draft.zones = []), B = (draft.branches || []).filter(b => b.on !== false && b.dlv !== false && isFinite(b.lat));
   const AR = draft.areas || (draft.areas = {});
+  const DZ = draft.dz = cleanDz(draft.dz);
   const up = () => refresh(false);
   const col = name => ZCOLORS[Math.max(0, B.findIndex(b => b.name === name)) % ZCOLORS.length];
   const brOpts = sel => `<option value="">اختار الفرع</option>` + B.map(b => `<option ${b.name === sel ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
-  const govs = Object.keys(siteCities);
-  v.innerHTML = `<div class="page-h"><div><h1>نطاق التوصيل</h1><p>الموقع بيحدد الفرع المسؤول بالترتيب ده: <b>الزون المرسومة</b> ← لو مفيش زونات: <b>المسافة من كل فرع</b> ← لو العميل ماحددش موقعه: <b>المنطقة بالاسم</b>. العميل اللي برّه النطاق بيظهرله «منطقتك خارج نطاق التوصيل» ومش بيقدر يبعت.</p></div></div>
-  <section class="panel"><h2>🗺️ الزونات المرسومة <small>${Z.filter(z => z.on).length} زون شغال — ${Z.length ? 'أي عنوان برّه الزونات دي = برّه التوصيل' : 'مفيش زونات لسه'}</small></h2>
-    <div class="z-tools"><button class="btn gold" id="zAdd">+ ارسم زون جديد</button><label class="btn ghost" style="cursor:pointer">📂 استيراد من جوجل My Maps (KML)<input type="file" id="zKml" accept=".kml,.xml" hidden></label>
-      <span class="hint" id="zHint">${zEdit ? '✏️ بترسم «' + esc((Z.find(z => z.id === zEdit) || {}).name || '') + '»: دوس على الخريطة تزوّد نقطة — اسحب النقطة الباهتة اللي في نص أي خط عشان تزوّد نقطة بين نقطتين — اسحب أي نقطة تحركها — كليك يمين على نقطة تمسحها — Esc يخلّص.' : ''}</span>
-      ${zEdit ? `<span class="z-edbar"><button class="btn gold sm" id="zDone">✓ خلّصت الرسم</button><button class="btn ghost sm" id="zUndo" ${zHist.length ? '' : 'disabled'} title="Ctrl+Z">↶ تراجع</button><button class="btn ghost sm" id="zSort" title="يرتّب النقط حوالين الزون عشان الخطوط ماتتقاطعش">🔀 رتّب النقط</button><button class="btn ghost sm" id="zCancel">✕ إلغاء التعديل</button></span>
-        ${(() => { const z = Z.find(x => x.id === zEdit); return z && zCross(z.poly) ? '<b class="z-warn">⚠ الخطوط متقاطعة — دوس «🔀 رتّب النقط»</b>' : ''; })()}` : `<button class="btn ghost sm" id="zFitAll">🔭 اعرض كل الزونات</button>`}
+  const govs = [...new Set([...Object.keys(siteCities), ...Object.keys(DZ.cities)])];
+  const shown = z => !zFilter || (zFilter[0] === 'b' ? z.branch === zFilter.slice(2) : ((DZ.groups[+zFilter.slice(2)] || {}).branches || []).includes(z.branch));
+  const shownB = b => !zFilter || (zFilter[0] === 'b' ? b.name === zFilter.slice(2) : ((DZ.groups[+zFilter.slice(2)] || {}).branches || []).includes(b.name));
+  const live = Z.filter(z => z.on && z.poly.length > 2);
+  const warn = z => {
+    if (!z.on || z.poly.length < 3) return '';
+    const ov = live.filter(o => o !== z && zOverlap(z.poly, o.poly)).map(o => o.name);
+    const gp = live.filter(o => o !== z && !zOverlap(z.poly, o.poly)).map(o => [o, zGapKm(z.poly, o.poly)]).filter(x => x[1] > 0.005 && x[1] < 0.2);
+    return (ov.length ? ` — <b style="color:#b7791f">متداخل مع «${esc(ov.join('»، «'))}»</b>` : '') +
+      gp.map(x => ` — <b style="color:#b7791f">فراغ ~${Math.round(x[1] * 1000)} م بينه وبين «${esc(x[0].name)}»</b>`).join('');
+  };
+  const chip = (key, label, c) => `<button class="z-chip ${zFilter === key ? 'on' : ''}" data-zfl="${esc(key)}">${c ? `<span class="z-dot" style="background:${c}"></span>` : ''}${esc(label)}</button>`;
+  v.innerHTML = `<div class="page-h"><div><h1>نطاق التوصيل</h1><p>الموقع بيحدد الفرع المسؤول بالترتيب ده: <b>الزون المرسومة</b> ← لو مفيش زونات: <b>المسافة من كل فرع</b> ← لو العميل ماحددش موقعه: <b>المنطقة بالاسم</b>. العميل اللي برّه النطاق بيظهرله «منطقتك خارج نطاق التوصيل» ومش بيقدر يبعت. صفحة الموظفين (<a href="delivery.html" target="_blank" rel="noopener">delivery.html</a>) بتقرا نفس الزونات دي.</p></div></div>
+  <section class="panel z-panel ${zFull ? 'z-full' : ''}"><h2>🗺️ الزونات المرسومة <small>${Z.filter(z => z.on).length} زون شغال — ${Z.length ? 'أي عنوان برّه الزونات دي = برّه التوصيل' : 'مفيش زونات لسه'}</small></h2>
+    <div class="z-tools"><button class="btn gold" id="zAdd">+ ارسم زون جديد</button><label class="btn ghost" style="cursor:pointer">📂 استيراد KML<input type="file" id="zKml" accept=".kml,.xml" hidden></label><button class="btn ghost" id="zKmlOut" ${Z.length ? '' : 'disabled'}>⬇️ تصدير KML</button>
+      <button class="btn ghost" id="zFull">${zFull ? '✕ تصغير الخريطة' : '⛶ ملء الشاشة'}</button><button class="btn ghost ${zLabels ? '' : 'dim'}" id="zLbl">🏷️ أسماء الزونات</button>
       <span class="z-search"><input class="field" id="zQ" placeholder="🔎 دوّر على مكان (شارع، منطقة...)"><button class="btn ghost sm" id="zGo">روح</button></span></div>
-    <div class="z-wrap"><div id="zMap" class="z-map"><div class="hint" style="padding:20px">بنحمّل الخريطة...</div></div>
-      <div class="z-list">${Z.map((z, i) => `<div class="z-row ${z.on ? '' : 'off'} ${zEdit === z.id ? 'edit' : ''}" data-i="${i}"><span class="z-dot" style="background:${col(z.branch)}"></span>
-        <input class="field" data-zn value="${esc(z.name)}"><select class="field" data-zb>${brOpts(z.branch)}</select>
+    ${zEdit ? `<div class="z-tools z-editing"><span class="hint">✏️ بترسم «${esc((Z.find(z => z.id === zEdit) || {}).name || '')}»: دوس على الخريطة تزوّد نقطة — اسحب النقطة الباهتة اللي في نص أي خط تزوّد نقطة بين نقطتين — اسحب أي نقطة تحركها — كليك يمين على نقطة تمسحها — النقطة اللي تقرّبها من نقطة زون تاني بتلزق فيها — Esc يخلّص.</span>
+      <span class="z-edbar"><button class="btn gold sm" id="zDone">✓ خلّصت الرسم</button><button class="btn ghost sm" id="zUndo" ${zHist.length ? '' : 'disabled'} title="Ctrl+Z">↶ تراجع</button><button class="btn ghost sm" id="zSort" title="يرتّب النقط حوالين الزون عشان الخطوط ماتتقاطعش">🔀 رتّب النقط</button><button class="btn ghost sm" id="zCancel">✕ إلغاء التعديل</button></span>
+      ${(() => { const z = Z.find(x => x.id === zEdit); return z && zCross(z.poly) ? '<b class="z-warn">⚠ الخطوط متقاطعة — دوس «🔀 رتّب النقط»</b>' : ''; })()}</div>` : ''}
+    <div class="z-chips">${chip('', 'الكل')}${DZ.groups.map((g, i) => chip('g:' + i, '👥 ' + g.name)).join('')}<span class="z-sep"></span>${B.map(b => chip('b:' + b.name, b.name, col(b.name))).join('')}
+      ${zEdit ? '' : '<button class="btn ghost sm" id="zFitAll">🔭 اعرض الكل</button>'}</div>
+    <div id="zMap" class="z-map"><div class="hint" style="padding:20px">بنحمّل الخريطة...</div></div>
+    <p class="hint" style="margin:8px 0 14px">💡 كليك على أي حتة في الخريطة وإنت مش بترسم — هيقولك المكان ده تبع أنهي زون. زرار الطبقات فوق على الشمال بيبدّل لصور القمر الصناعي.</p>
+    <div class="z-def">🕒 وقت التوصيل الافتراضي: من <input class="field" type="number" min="5" max="300" id="zT1" value="${DZ.t1}"> لـ <input class="field" type="number" min="5" max="600" id="zT2" value="${DZ.t2}"> دقيقة <small class="hint">— أي زون مالوش وقت خاص بياخد ده، وبيظهر للعميل وللموظف.</small></div>
+    <div class="z-list">${Z.map((z, i) => !shown(z) ? '' : `<div class="z-row ${z.on ? '' : 'off'} ${zEdit === z.id ? 'edit' : ''}" data-i="${i}">
+        <div class="z-head"><span class="z-dot" style="background:${col(z.branch)}"></span><input class="field" data-zn value="${esc(z.name)}" placeholder="اسم الزون"></div>
+        <select class="field" data-zb>${brOpts(z.branch)}</select>
+        <div class="z-eta">🕒 من <input class="field" type="number" min="0" data-zt1 value="${z.t1 || ''}" placeholder="${DZ.t1}"> لـ <input class="field" type="number" min="0" data-zt2 value="${z.t2 || ''}" placeholder="${DZ.t2}"> د</div>
+        <details class="z-st" data-op="${z.id}" ${zOpen.has(z.id) ? 'open' : ''}><summary>🏘️ شوارع ومعالم الزون (${(z.s || []).length})</summary><textarea class="field" data-zs rows="4" placeholder="كل شارع أو معلم في سطر — الموظف بيلاقي الزون لما يكتب أي واحد منهم">${esc((z.s || []).join('\n'))}</textarea></details>
         <div class="z-acts"><label class="sw"><input type="checkbox" data-zo ${z.on ? 'checked' : ''}> شغال</label><button class="btn ghost sm" data-ze>${zEdit === z.id ? 'خلّص' : '✏️ رسم'}</button><button class="btn ghost sm" data-zf title="وريني">🔍</button><button class="btn ghost sm" data-zx>🗑</button></div>
-        <small class="hint">${z.poly.length} نقطة${z.poly.length > 2 ? ' · ' + zArea(z.poly).toFixed(2) + ' كم²' : ''}${!z.branch ? ' — <b style="color:var(--err)">اختار الفرع</b>' : ''}${zCross(z.poly) ? ' — <b style="color:var(--err)">⚠ خطوط متقاطعة</b>' : ''}${z.on && z.poly.length > 2 && Z.some(o => o !== z && o.on && o.poly.length > 2 && (z.poly.some(p => zInPoly(p, o.poly)) || o.poly.some(p => zInPoly(p, z.poly)))) ? ' — <b style="color:#b7791f">متداخل مع زون تاني</b>' : ''}</small></div>`).join('') || '<p class="hint">ارسم زون لكل فرع، أو استورد الزونات من جوجل My Maps.</p>'}</div></div>
-    <p class="hint" style="margin-top:8px">💡 تجربة: كليك على أي حتة في الخريطة وإنت مش بترسم — هيقولك المكان ده تبع أنهي زون.</p>
+        <small class="hint">${z.poly.length} نقطة${z.poly.length > 2 ? ' · ' + zArea(z.poly).toFixed(2) + ' كم²' : ''}${!z.branch ? ' — <b style="color:var(--err)">اختار الفرع</b>' : ''}${zCross(z.poly) ? ' — <b style="color:var(--err)">⚠ خطوط متقاطعة</b>' : ''}${warn(z)}</small></div>`).join('') || '<p class="hint">ارسم زون لكل فرع، أو استورد الزونات من جوجل My Maps.</p>'}</div>
+    <details class="z-grp" data-op="grp" ${zOpen.has('grp') ? 'open' : ''}><summary>👥 مجموعات الفروع (للفلتر فوق)</summary>
+      ${DZ.groups.map((g, i) => `<div class="z-grow" data-gi="${i}"><input class="field" data-gn value="${esc(g.name)}"><div class="z-gb">${B.map(b => `<label><input type="checkbox" data-gb="${esc(b.name)}" ${g.branches.includes(b.name) ? 'checked' : ''}> ${esc(b.name)}</label>`).join('')}</div><button class="btn ghost sm" data-gx>🗑</button></div>`).join('')}
+      <button class="btn ghost sm" id="zGAdd">+ مجموعة جديدة</button></details>
   </section>
   <section class="panel"><h2>📏 المسافة من كل فرع <small>بتشتغل بس لو مفيش زونات مرسومة — 0 = من غير حد</small></h2>
     <div class="z-rad">${B.map(b => `<label><span>${esc(b.name)}</span><input class="field" type="number" min="0" max="50" step="0.5" data-r="${esc(b.name)}" value="${b.r || 0}"> كم</label>`).join('')}</div>
   </section>
-  <section class="panel"><h2>🏘️ المناطق بالاسم <small>للعميل اللي ماحددش موقعه — «—» = مش متحدد (الطلب يتبعت عادي من غير فرع)</small></h2>
-    ${govs.length ? govs.map(g => `<h3 class="off-h">${esc(g)}</h3><div class="z-areas">${siteCities[g].slice().sort((a, b) => a.localeCompare(b, 'ar')).map(c => { const k = g + '|' + c, val = AR[k] || '';
-      return `<label class="${val === '-' ? 'out' : val ? 'in' : ''}"><span>${esc(c)}</span><select class="field" data-area="${esc(k)}"><option value="">—</option><option value="-" ${val === '-' ? 'selected' : ''}>🚫 برّه التوصيل</option>${B.map(b => `<option ${b.name === val ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>`; }).join('')}</div>`).join('') : '<p class="hint">بنحمّل قايمة المناطق من الموقع... افتح الصفحة تاني بعد ثواني.</p>'}
+  <section class="panel"><h2>🏘️ المناطق بالاسم <small>للعميل اللي ماحددش موقعه — «—» = مش متحدد (الطلب يتبعت عادي من غير فرع). المناطق اللي بتضيفها بتظهر للعميل في اختيار العنوان.</small></h2>
+    ${govs.length ? govs.map(g => { const base = siteCities[g] || [], add = DZ.cities[g] || [], custom = !siteCities[g];
+      const all = [...new Set([...base, ...add])].sort((a, b) => a.localeCompare(b, 'ar'));
+      return `<h3 class="off-h z-govh">${esc(g)}${custom ? ` <small class="z-new">محافظة مضافة</small> <button class="btn ghost sm" data-gdel="${esc(g)}">🗑 مسح المحافظة</button>` : ''}</h3>
+      <div class="z-areas">${all.map(c => { const k = g + '|' + c, val = AR[k] || '', mine = !base.includes(c);
+        return `<label class="${val === '-' ? 'out' : val ? 'in' : ''}"><span>${esc(c)}${mine ? ' <small class="z-new">جديدة</small>' : ''}</span><select class="field" data-area="${esc(k)}"><option value="">—</option><option value="-" ${val === '-' ? 'selected' : ''}>🚫 برّه التوصيل</option>${B.map(b => `<option ${b.name === val ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select>${mine ? `<button type="button" class="z-cx" data-cdel="${esc(k)}" title="مسح المنطقة">✕</button>` : ''}</label>`; }).join('')}
+        <div class="z-cadd"><input class="field" data-caddq="${esc(g)}" placeholder="+ منطقة جديدة في ${esc(g)}"><button class="btn ghost sm" data-cadd="${esc(g)}">إضافة</button></div></div>`; }).join('') : '<p class="hint">بنحمّل المناطق من الموقع...</p>'}
+    <div class="z-cadd z-govadd"><input class="field" id="zGovQ" placeholder="اسم محافظة جديدة (مثلاً: القليوبية)"><button class="btn gold sm" id="zGovAdd">+ إضافة محافظة</button></div>
   </section>`;
   // ---- الأحداث ----
   const again = () => { up(); renderZones(v); };
-  $('#zAdd', v).onclick = () => { const z = { id: 'z' + Date.now().toString(36), name: 'زون ' + (Z.length + 1), branch: '', on: true, poly: [], _draft: true }; Z.push(z); zEdit = z.id; zHist = []; zOrig = null; renderZones(v); };
+  $('#zAdd', v).onclick = () => { const z = { id: 'z' + Date.now().toString(36), name: 'زون ' + (Z.length + 1), branch: zFilter[0] === 'b' ? zFilter.slice(2) : '', on: true, poly: [], t1: 0, t2: 0, s: [], _draft: true }; Z.push(z); zEdit = z.id; zHist = []; zOrig = null; renderZones(v); };
   const done = () => { const z = Z.find(x => x.id === zEdit); zEdit = null; zHist = []; zOrig = null; if (z && z.poly.length < 3) { Z.splice(Z.indexOf(z), 1); toast('الزون محتاج 3 نقط على الأقل — اتمسح', 'err'); } else if (z) { delete z._draft; if (!z.branch) toast('اختار الفرع بتاع «' + z.name + '»', 'err'); } again(); };
   const dn = $('#zDone', v); if (dn) dn.onclick = done;
   const zCur = () => Z.find(x => x.id === zEdit);
@@ -1850,65 +2242,107 @@ function renderZones(v) {
   const un = $('#zUndo', v); if (un) un.onclick = undo;
   const so = $('#zSort', v); if (so) so.onclick = () => { const z = zCur(); if (!z || z.poly.length < 3) return; push(z); z.poly = zSort(z.poly); up(); renderZones(v); toast('✓ النقط اترتبت', 'ok'); };
   const ca = $('#zCancel', v); if (ca) ca.onclick = () => { const z = zCur(); if (!z) return; if (zOrig == null || z._draft) Z.splice(Z.indexOf(z), 1); else z.poly = JSON.parse(zOrig); zEdit = null; zHist = []; zOrig = null; again(); };
-  document.onkeydown = e => { if (!zEdit || !document.body.contains(v) || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName)) return;
+  document.onkeydown = e => { if (!document.body.contains(v) || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName)) return;
+    if (!zEdit) { if (e.key === 'Escape' && zFull) { zFull = false; renderZones(v); } return; }
     if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'ظ')) { e.preventDefault(); undo(); } else if (e.key === 'Escape') { e.preventDefault(); done(); } };
-  const fa = $('#zFitAll', v); if (fa) fa.onclick = () => { const all = Z.flatMap(z => z.poly).concat(B.map(b => [b.lat, b.lng])); if (zMap && all.length) zMap.fitBounds(all, { padding: [20, 20] }); };
+  const fitAll = () => { const all = Z.filter(shown).flatMap(z => z.poly).concat(B.filter(shownB).map(b => [b.lat, b.lng])); if (zMap && all.length) zMap.fitBounds(all, { padding: [20, 20] }); };
+  const fa = $('#zFitAll', v); if (fa) fa.onclick = fitAll;
+  $('#zFull', v).onclick = () => { zFull = !zFull; renderZones(v); };
+  $('#zLbl', v).onclick = () => { zLabels = !zLabels; renderZones(v); };
+  $('#zKmlOut', v).onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([zKml(Z)], { type: 'application/vnd.google-earth.kml+xml' })); a.download = 'smile-zones.kml'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  $$('[data-zfl]', v).forEach(b => b.onclick = () => { zFilter = b.dataset.zfl; v.dataset.zfit = ''; renderZones(v); setTimeout(fitAll, 80); });
+  const t1 = $('#zT1', v), t2 = $('#zT2', v);
+  t1.onchange = t2.onchange = () => { DZ.t1 = +t1.value; DZ.t2 = +t2.value; draft.dz = cleanDz(DZ); again(); };
   const go = async () => { const q = $('#zQ', v).value.trim(); if (!q || !zMap) return;
     try { const r = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=eg&accept-language=ar&q=' + encodeURIComponent(q))).json();
       if (r && r[0]) { zMap.setView([+r[0].lat, +r[0].lon], 16); L.popup().setLatLng([+r[0].lat, +r[0].lon]).setContent(esc(r[0].display_name.split('،')[0].split(',')[0])).openOn(zMap); } else toast('مالقيناش المكان ده — جرّب اسم تاني', 'err'); } catch (err) { toast('البحث مش شغال دلوقتي', 'err'); } };
   $('#zGo', v).onclick = go; $('#zQ', v).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
   $('#zKml', v).onchange = async e => { const f = e.target.files[0]; if (!f) return; const got = parseKML(await f.text()); if (!got.length) return toast('مالقيناش زونات (Polygons) في الملف', 'err');
-    got.forEach(g => { const inside = B.find(b => zInPoly([b.lat, b.lng], g.poly)), byName = B.find(b => nBranch(g.name).includes(nBranch(b.name))); Z.push({ id: 'z' + Math.random().toString(36).slice(2, 8), name: g.name, branch: (byName || inside || {}).name || '', on: true, poly: g.poly }); });
+    got.forEach(g => { const inside = B.find(b => zInPoly([b.lat, b.lng], g.poly)), byName = B.find(b => nBranch(g.name).includes(nBranch(b.name))); Z.push({ id: 'z' + Math.random().toString(36).slice(2, 8), name: g.name, branch: (byName || inside || {}).name || '', on: true, poly: g.poly, t1: 0, t2: 0, s: [] }); });
     toast(`اتضاف ${got.length} زون — راجع الفرع بتاع كل زون`, 'ok'); again(); };
   $$('.z-row', v).forEach(r => { const z = Z[+r.dataset.i];
     $('[data-zn]', r).onchange = e => { z.name = e.target.value.trim() || z.name; again(); };
     $('[data-zb]', r).onchange = e => { z.branch = e.target.value; again(); };
     $('[data-zo]', r).onchange = e => { z.on = e.target.checked; again(); };
+    $('[data-zt1]', r).onchange = $('[data-zt2]', r).onchange = () => { const a = Math.max(0, Math.round(+$('[data-zt1]', r).value || 0)), b = Math.max(0, Math.round(+$('[data-zt2]', r).value || 0)); z.t1 = a; z.t2 = b && a && b < a ? a : b; again(); };
+    $('[data-zs]', r).onchange = e => { z.s = [...new Set(e.target.value.split(/\n|،|,/).map(s => s.trim()).filter(Boolean))].slice(0, 80); again(); };
     $('[data-ze]', r).onclick = () => { if (zEdit === z.id) return done(); zEdit = z.id; zHist = []; zOrig = JSON.stringify(z.poly); renderZones(v); setTimeout(() => { if (zMap && z.poly.length) zMap.fitBounds(z.poly, { padding: [30, 30] }); }, 50); };
-    $('[data-zf]', r).onclick = () => { if (zMap && z.poly.length) zMap.fitBounds(z.poly, { padding: [20, 20] }); };
+    $('[data-zf]', r).onclick = () => { if (zMap && z.poly.length) { zMap.fitBounds(z.poly, { padding: [20, 20] }); $('#zMap', v).scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
     $('[data-zx]', r).onclick = async () => { if (!await confirmBox('مسح زون', `هتمسح «${z.name}»؟`)) return; Z.splice(+r.dataset.i, 1); if (zEdit === z.id) zEdit = null; again(); };
   });
+  $$('.z-grow', v).forEach(r => { const g = DZ.groups[+r.dataset.gi];
+    $('[data-gn]', r).onchange = e => { g.name = e.target.value.trim() || g.name; again(); };
+    $$('[data-gb]', r).forEach(c => c.onchange = () => { g.branches = $$('[data-gb]', r).filter(x => x.checked).map(x => x.dataset.gb); again(); });
+    $('[data-gx]', r).onclick = () => { DZ.groups.splice(+r.dataset.gi, 1); zFilter = ''; again(); };
+  });
+  $('#zGAdd', v).onclick = () => { DZ.groups.push({ name: 'مجموعة ' + (DZ.groups.length + 1), branches: [] }); zOpen.add('grp'); again(); };
+  $$('details[data-op]', v).forEach(d => d.ontoggle = () => { if (d.open) zOpen.add(d.dataset.op); else zOpen.delete(d.dataset.op); });
   $$('[data-r]', v).forEach(i => i.onchange = () => { const b = draft.branches.find(x => x.name === i.dataset.r); if (b) { b.r = Math.max(0, Math.min(50, +i.value || 0)); up(); } });
   $$('[data-area]', v).forEach(sel => sel.onchange = () => { const k = sel.dataset.area; if (sel.value) AR[k] = sel.value; else delete AR[k]; sel.parentElement.className = sel.value === '-' ? 'out' : sel.value ? 'in' : ''; up(); });
+  const addCity = g => { const q = v.querySelector(`[data-caddq="${CSS.escape(g)}"]`), c = cleanTxt(q && q.value, 60).replace(/\|/g, ''); if (!c) return;
+    if ((siteCities[g] || []).concat(DZ.cities[g] || []).some(x => nA(x) === nA(c))) return toast('المنطقة دي موجودة بالفعل', 'err');
+    (DZ.cities[g] = DZ.cities[g] || []).push(c); toast(`✓ اتضافت «${c}» — اختار الفرع بتاعها`, 'ok'); again(); };
+  $$('[data-cadd]', v).forEach(b => b.onclick = () => addCity(b.dataset.cadd));
+  $$('[data-caddq]', v).forEach(i => i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addCity(i.dataset.caddq); } });
+  $$('[data-cdel]', v).forEach(b => b.onclick = async e => { e.preventDefault(); const [g, c] = b.dataset.cdel.split('|'); if (!await confirmBox('مسح منطقة', `هتمسح «${c}» من ${g}؟`)) return;
+    DZ.cities[g] = (DZ.cities[g] || []).filter(x => x !== c); delete AR[g + '|' + c]; again(); });
+  $$('[data-gdel]', v).forEach(b => b.onclick = async () => { const g = b.dataset.gdel; if (!await confirmBox('مسح محافظة', `هتمسح محافظة «${g}» وكل مناطقها؟`)) return;
+    delete DZ.cities[g]; Object.keys(AR).forEach(k => { if (k.split('|')[0] === g) delete AR[k]; }); again(); });
+  const addGov = () => { const g = cleanTxt($('#zGovQ', v).value, 30).replace(/\|/g, ''); if (!g) return; if (govs.some(x => nA(x) === nA(g))) return toast('المحافظة دي موجودة بالفعل', 'err');
+    DZ.cities[g] = []; toast(`✓ اتضافت محافظة «${g}» — ضيف مناطقها تحت`, 'ok'); again(); };
+  $('#zGovAdd', v).onclick = addGov; $('#zGovQ', v).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addGov(); } };
   // ---- الخريطة ----
   loadLeaflet().then(L => {
     const el = $('#zMap', v); if (!el || !el.isConnected) return;
     el.innerHTML = '';
     const center = zMap ? zMap.getCenter() : [30.08, 31.23], zoom = zMap ? zMap.getZoom() : 12;
     zMap = L.map(el, { zoomControl: true }).setView(center, zoom); window.__zMap = zMap;
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(zMap);
-    B.forEach(b => { L.circleMarker([b.lat, b.lng], { radius: 7, color: '#00404A', weight: 2, fillColor: col(b.name), fillOpacity: 1 }).addTo(zMap).bindTooltip(b.name, { permanent: true, direction: 'top', className: 'z-tip' });
-      if (!Z.some(z => z.on) && b.r > 0) L.circle([b.lat, b.lng], { radius: b.r * 1000, color: col(b.name), weight: 1, fillOpacity: .06 }).addTo(zMap); });
-    Z.forEach(z => { if (z.poly.length < 2) return; const c = col(z.branch);
-      const pg = (z.poly.length > 2 ? L.polygon : L.polyline)(z.poly, { color: c, weight: zEdit === z.id ? 3 : 2, dashArray: z.on ? null : '6 6', fillOpacity: z.on ? .15 : .04 }).addTo(zMap);
-      pg.bindTooltip(z.name + (z.branch ? ' — ' + z.branch : ''), { sticky: true }); });
+    const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+    const streets = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
+    const sat = L.layerGroup([L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' }),
+      L.tileLayer(ESRI + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }), L.tileLayer(ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 })]);
+    (zBase === 'sat' ? sat : streets).addTo(zMap);
+    L.control.layers({ '🗺️ شوارع': streets, '🛰️ قمر صناعي': sat }, null, { position: 'topleft' }).addTo(zMap);
+    zMap.on('baselayerchange', e => { zBase = e.layer === sat ? 'sat' : 'streets'; });
+    B.forEach(b => { const vis = shownB(b); L.circleMarker([b.lat, b.lng], { radius: 7, color: '#00404A', weight: 2, fillColor: col(b.name), fillOpacity: vis ? 1 : .25, opacity: vis ? 1 : .3 }).addTo(zMap).bindTooltip(b.name, { permanent: vis && !(zLabels && Z.some(z => z.branch === b.name && z.poly.length > 2 && shown(z) && zEdit !== z.id)), direction: 'top', className: 'z-tip' });
+      if (!Z.some(z => z.on) && b.r > 0 && vis) L.circle([b.lat, b.lng], { radius: b.r * 1000, color: col(b.name), weight: 1, fillOpacity: .06 }).addTo(zMap); });
+    Z.forEach(z => { if (z.poly.length < 2) return; const c = col(z.branch), vis = shown(z) || zEdit === z.id;
+      const pg = (z.poly.length > 2 ? L.polygon : L.polyline)(z.poly, { color: c, weight: zEdit === z.id ? 3 : 2, dashArray: z.on ? null : '6 6', fillOpacity: !vis ? .02 : z.on ? .15 : .04, opacity: vis ? 1 : .25, interactive: !zEdit }).addTo(zMap);
+      pg.bindTooltip(z.name + (z.branch ? ' — ' + z.branch : ''), { sticky: true });
+      if (zLabels && vis && z.poly.length > 2 && zEdit !== z.id) L.tooltip({ permanent: true, direction: 'center', className: 'z-lbl' + (z.on ? '' : ' off'), interactive: false })
+        .setLatLng(pg.getCenter()).setContent(`<b>${esc(z.name)}</b>${z.branch ? `<span>${esc(z.branch)}</span>` : ''}${z.on ? '' : '<i>متوقف</i>'}`).addTo(zMap); });
     if (zEdit) {
       const z = Z.find(x => x.id === zEdit); if (!z) return;
       const redraw = () => renderZones(v);
       const push = () => { zHist.push(JSON.stringify(z.poly)); if (zHist.length > 200) zHist.shift(); };
       const ll6 = ll => [+ll.lat.toFixed(6), +ll.lng.toFixed(6)];
+      // لزق في أقرب نقطة من زون تاني (15 بكسل) — عشان الحدود المشتركة بين الفروع تبقى مظبوطة من غير فراغ
+      const snap = ll => { const p0 = zMap.latLngToContainerPoint(ll); let best = null, bd = 15;
+        Z.forEach(o => { if (o === z) return; o.poly.forEach(q => { const d = p0.distanceTo(zMap.latLngToContainerPoint(q)); if (d < bd) { bd = d; best = q; } }); });
+        return best ? [best[0], best[1]] : ll6(ll); };
       zMap.doubleClickZoom.disable();
       z.poly.forEach((p, k) => { const m = L.marker(p, { draggable: true, icon: L.divIcon({ className: 'z-v' + (k === z.poly.length - 1 ? ' last' : ''), iconSize: [14, 14] }) }).addTo(zMap);
         m.on('dragstart', push);
-        m.on('dragend', () => { z.poly[k] = ll6(m.getLatLng()); up(); redraw(); });
+        m.on('dragend', () => { z.poly[k] = snap(m.getLatLng()); up(); redraw(); });
         m.on('contextmenu', () => { push(); z.poly.splice(k, 1); up(); redraw(); }); });
-      // نقط باهتة في نص كل خط: اسحبها أو دوس عليها تزوّد نقطة بين نقطتين
       if (z.poly.length > 1) z.poly.forEach((p, k) => {
         if (k === z.poly.length - 1 && z.poly.length < 3) return;
         const q = z.poly[(k + 1) % z.poly.length], mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
         const g = L.marker(mid, { draggable: true, icon: L.divIcon({ className: 'z-mid', iconSize: [12, 12] }), title: 'اسحبني أزوّد نقطة هنا' }).addTo(zMap);
         g.on('dragstart', push);
-        g.on('dragend', () => { z.poly.splice(k + 1, 0, ll6(g.getLatLng())); up(); redraw(); });
+        g.on('dragend', () => { z.poly.splice(k + 1, 0, snap(g.getLatLng())); up(); redraw(); });
         g.on('click', ev => { L.DomEvent.stopPropagation(ev); push(); z.poly.splice(k + 1, 0, mid.map(x => +x.toFixed(6))); up(); redraw(); });
       });
       zMap.getContainer().style.cursor = 'crosshair';
-      zMap.on('click', e => { push(); z.poly.push(ll6(e.latlng)); up(); redraw(); });
+      zMap.on('click', e => { push(); z.poly.push(snap(e.latlng)); up(); redraw(); });
       zMap.on('dblclick', e => { L.DomEvent.stop(e); });
     } else {
       zMap.on('click', e => { const pt = [e.latlng.lat, e.latlng.lng], hit = Z.filter(z => z.on && z.poly.length > 2).find(z => zInPoly(pt, z.poly));
-        L.popup().setLatLng(e.latlng).setContent(Z.some(z => z.on) ? (hit ? `✅ ${esc(hit.name)} — فرع ${esc(hit.branch || '؟')}` : '🚫 برّه نطاق التوصيل') : 'مفيش زونات مرسومة').openOn(zMap); });
-      if (!v.dataset.zfit && Z.length) { const all = Z.flatMap(z => z.poly); if (all.length) zMap.fitBounds(all, { padding: [20, 20] }); v.dataset.zfit = 1; }
+        const eta = hit ? ` · 🕒 ${hit.t1 || DZ.t1}–${hit.t2 || DZ.t2} د` : '';
+        L.popup().setLatLng(e.latlng).setContent(Z.some(z => z.on) ? (hit ? `✅ ${esc(hit.name)} — فرع ${esc(hit.branch || '؟')}${eta}` : '🚫 برّه نطاق التوصيل') : 'مفيش زونات مرسومة').openOn(zMap); });
+      if (!v.dataset.zfit && Z.length) { fitAll(); v.dataset.zfit = 1; }
     }
+    setTimeout(() => zMap && zMap.invalidateSize(), 60);
   }).catch(err => { const el = $('#zMap', v); if (el) el.innerHTML = `<div class="hint" style="padding:20px;color:var(--err)">${esc(err.message)}</div>`; });
 }
 
@@ -2096,7 +2530,7 @@ function cleanDelivery(x) {
   const D = dlvDefault(); x = (x && typeof x === 'object') ? x : {};
   const tm = t => /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(t || '')) ? String(t).padStart(5, '0') : null;
   const num = (v, lo, hi, def) => { const n = Math.round(Number(v)); return isFinite(n) && n >= lo && n <= hi ? n : def; };
-  const out = { start: tm(x.start) || D.start, last: tm(x.last) || D.last, lead: num(x.lead, 10, 240, D.lead), days: num(x.days, 1, 30, D.days), step: [15, 30, 60].includes(+x.step) ? +x.step : D.step };
+  const out = { start: tm(x.start) || D.start, last: tm(x.last) || D.last, lead: num(x.lead, 10, 240, D.lead), days: num(x.days, 1, 30, D.days), step: [15, 30, 60].includes(+x.step) ? +x.step : D.step, sched: ['on', 'today', 'off'].includes(x.sched) ? x.sched : 'on' };
   out.closed = [...new Set((Array.isArray(x.closed) ? x.closed : []).filter(d => /^\d{4}-\d\d-\d\d$/.test(d)))].sort().slice(0, 60);
   const pay = (Array.isArray(x.pay) ? x.pay : D.pay).slice(0, 10).map((p, i) => ({ id: cleanTxt(p.id, 30) || ('p' + i), name: cleanTxt(p.name, 40), note: cleanTxt(p.note, 160), on: p.on !== false })).filter(p => p.name);
   out.pay = pay.length ? pay : D.pay;
@@ -2104,6 +2538,62 @@ function cleanDelivery(x) {
   out.disc = { on: dc.on !== false, pct: num(dc.pct, 1, 90, D.disc.pct), max: num(dc.max, 0, 100000, D.disc.max), min: num(dc.min, 0, 100000, D.disc.min) };
   return out;
 }
+/* ================= قفل الطلب والصيانة ================= */
+const dtOk = s => /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s || '');
+function cleanClosing(x) {
+  x = x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+  const st = o => { o = o && typeof o === 'object' ? o : {}; return { on: !!o.on, until: dtOk(o.until) ? o.until : '', msg: cleanTxt(o.msg, 160) }; };
+  return { daily: x.daily !== false, msg: cleanTxt(x.msg, 160),
+    windows: (Array.isArray(x.windows) ? x.windows : []).map(w => ({ from: dtOk(w && w.from) ? w.from : '', to: dtOk(w && w.to) ? w.to : '', msg: cleanTxt(w && w.msg, 160) })).filter(w => w.from && w.to && w.to > w.from).slice(0, 20),
+    now: st(x.now), maint: st(x.maint) };
+}
+function cairoW(addMin) { // «YYYY-MM-DDTHH:MM» بتوقيت القاهرة
+  const p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(Date.now() + (addMin || 0) * 60000)).forEach(x => p[x.type] = x.value);
+  return `${p.year}-${p.month}-${p.day}T${String(+p.hour % 24).padStart(2, '0')}:${p.minute}`;
+}
+const fmtDT = s => { if (!dtOk(s)) return ''; const [d, t] = s.split('T'), [h, m] = t.split(':').map(Number); return d.split('-').reverse().join('/') + ' ' + ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' ص' : ' م'); };
+function closingPanel() {
+  const X = draft.closing = cleanClosing(draft.closing), now = cairoW();
+  const nowOn = X.now.on && !(X.now.until && now >= X.now.until), mOn = X.maint.on && !(X.maint.until && now >= X.maint.until);
+  const site = `https://${GH.owner.toLowerCase()}.github.io/${GH.repo}/`;
+  const sel = (id, until) => `<select class="field" id="${id}"><option value="">لحد ما أفتحه أنا</option><option value="60">بعد ساعة</option><option value="120">بعد ساعتين</option><option value="240">بعد 4 ساعات</option><option value="at" ${until ? 'selected' : ''}>في ميعاد معين</option></select>`;
+  return `<section class="panel" id="clPanel"><h2>🔒 قفل الطلب والصيانة <small>المواعيد بتوقيت القاهرة — أي تغيير محتاج «مراجعة وحفظ» وبيتطبق خلال دقيقة</small></h2>
+    <div class="cl-box ${X.daily ? 'on' : ''}"><label class="sw" style="font-weight:800"><input type="checkbox" id="clDaily" ${X.daily ? 'checked' : ''}> الطلب يتقفل برّه مواعيد التوصيل (فوق) وفي أيام القفل</label>
+      <p class="hint">العميل يتفرج على المنيو عادي، بس مايقدرش يضيف للسلة ولا يبعت طلب، وفوق بيظهرله شريط فيه رسالتك وميعاد الفتح. ولو غيّرت مواعيد التوصيل فوق، القفل بيمشي عليها.</p>
+      <input class="field" id="clMsg" maxlength="160" value="${esc(X.msg)}" placeholder="الرسالة (اختياري) — مثلاً: إحنا مقفولين دلوقتي 🌙 تقدر تتفرج على المنيو"></div>
+    <div class="cl-box ${nowOn ? 'warn' : ''}"><b>🚨 قفل الطلب دلوقتي (طوارئ)</b>
+      ${nowOn ? `<p class="cl-st">الطلب مقفول ${X.now.until ? 'لحد ' + fmtDT(X.now.until) : 'لحد ما تفتحه'}</p><button class="btn gold" id="clNowOff">🔓 افتح الطلب دلوقتي</button>`
+        : `<div class="cl-row">${sel('clNowFor', '')}<input class="field" type="datetime-local" id="clNowAt" hidden><button class="btn" id="clNowOn" style="background:var(--err);color:#fff">🔒 اقفل الطلب دلوقتي</button></div>`}
+      <input class="field" id="clNowMsg" maxlength="160" value="${esc(X.now.msg)}" placeholder="الرسالة (اختياري) — مثلاً: الطلب أونلاين مقفول مؤقتاً بسبب ضغط الطلبات"></div>
+    <div class="cl-box"><b>📅 فترات قفل معينة</b> <small class="hint">مثلاً أول يوم العيد من 6 الصبح لـ 5 العصر — بيقفل ويفتح لوحده</small>
+      ${X.windows.map((w, i) => `<div class="cl-row"><span>من</span><input class="field" type="datetime-local" data-wf="${i}" value="${w.from}"><span>لـ</span><input class="field" type="datetime-local" data-wt="${i}" value="${w.to}"><input class="field" data-wm="${i}" value="${esc(w.msg)}" placeholder="الرسالة (اختياري)" style="flex:1;min-width:160px">${w.to <= now ? '<small class="hint">خلصت</small>' : w.from <= now ? '<small style="color:var(--err);font-weight:800">شغالة دلوقتي</small>' : ''}<button class="icon-btn del" data-wx="${i}">✕</button></div>`).join('')}
+      <div class="cl-row"><span>من</span><input class="field" type="datetime-local" id="clWf"><span>لـ</span><input class="field" type="datetime-local" id="clWt"><button class="btn ghost" id="clWadd">＋ إضافة فترة</button></div></div>
+    <div class="cl-box ${mOn ? 'warn' : ''}"><b>🛠️ الموقع مغلق لأعمال الصيانة</b>
+      <p class="hint">الموقع كله بيتقفل وبتظهر للعميل صفحة «الموقع مغلق لأعمال الصيانة» — استخدمها وانت بتعدّل الأسعار. وانت مقفول تقدر تشوف الموقع من <a href="${site}?nomaint=1" target="_blank" rel="noopener">اللينك ده (ليك انت بس)</a>.</p>
+      ${mOn ? `<p class="cl-st">الموقع مقفول للصيانة ${X.maint.until ? 'لحد ' + fmtDT(X.maint.until) : 'لحد ما تفتحه'}</p><button class="btn gold" id="clMOff">✅ افتح الموقع</button>`
+        : `<div class="cl-row">${sel('clMFor', '')}<input class="field" type="datetime-local" id="clMAt" hidden><button class="btn" id="clMOn" style="background:var(--teal);color:#fff">🛠️ اقفل الموقع للصيانة</button></div>`}
+      <input class="field" id="clMMsg" maxlength="160" value="${esc(X.maint.msg)}" placeholder="الرسالة (اختياري) — مثلاً: بنحدّث المنيو والأسعار علشانك — راجعين قريب"></div>
+  </section>`;
+}
+function bindClosing(v, again) {
+  const X = draft.closing, re = () => { draft.closing = cleanClosing(X); refresh(false); again(); };
+  $('#clDaily', v).onchange = e => { X.daily = e.target.checked; re(); };
+  $('#clMsg', v).onchange = e => { X.msg = e.target.value; re(); };
+  $('#clNowMsg', v).onchange = e => { X.now.msg = e.target.value; re(); };
+  $('#clMMsg', v).onchange = e => { X.maint.msg = e.target.value; re(); };
+  const pickUntil = (selId, atId) => { const s = $('#' + selId, v).value; if (!s) return ''; if (s === 'at') { const a = $('#' + atId, v).value; return dtOk(a) ? a : null; } return cairoW(+s); };
+  [['clNowFor', 'clNowAt'], ['clMFor', 'clMAt']].forEach(([s, a]) => { const el = $('#' + s, v); if (el) el.onchange = () => { $('#' + a, v).hidden = el.value !== 'at'; if (el.value === 'at') $('#' + a, v).value = cairoW(120); }; });
+  const on1 = $('#clNowOn', v); if (on1) on1.onclick = () => { const u = pickUntil('clNowFor', 'clNowAt'); if (u === null) return toast('اختار ميعاد الفتح', 'err'); X.now.on = true; X.now.until = u; re(); toast('اتقفل — دوس «مراجعة وحفظ» علشان يتطبق على الموقع', 'ok'); };
+  const off1 = $('#clNowOff', v); if (off1) off1.onclick = () => { X.now.on = false; X.now.until = ''; re(); toast('دوس «مراجعة وحفظ» علشان الطلب يفتح', 'ok'); };
+  const on2 = $('#clMOn', v); if (on2) on2.onclick = () => { const u = pickUntil('clMFor', 'clMAt'); if (u === null) return toast('اختار ميعاد الفتح', 'err'); X.maint.on = true; X.maint.until = u; re(); toast('دوس «مراجعة وحفظ» علشان الموقع يتقفل', 'ok'); };
+  const off2 = $('#clMOff', v); if (off2) off2.onclick = () => { X.maint.on = false; X.maint.until = ''; re(); toast('دوس «مراجعة وحفظ» علشان الموقع يفتح', 'ok'); };
+  $$('[data-wf]', v).forEach(i => i.onchange = () => { X.windows[+i.dataset.wf].from = i.value; re(); });
+  $$('[data-wt]', v).forEach(i => i.onchange = () => { X.windows[+i.dataset.wt].to = i.value; re(); });
+  $$('[data-wm]', v).forEach(i => i.onchange = () => { X.windows[+i.dataset.wm].msg = i.value; re(); });
+  $$('[data-wx]', v).forEach(b => b.onclick = () => { X.windows.splice(+b.dataset.wx, 1); re(); });
+  $('#clWadd', v).onclick = () => { const f = $('#clWf', v).value, t = $('#clWt', v).value; if (!dtOk(f) || !dtOk(t)) return toast('اختار البداية والنهاية', 'err'); if (t <= f) return toast('النهاية لازم تبقى بعد البداية', 'err'); X.windows.push({ from: f, to: t, msg: '' }); X.windows.sort((a, b) => a.from < b.from ? -1 : 1); re(); };
+}
+
 function renderDelivery(v) {
   const D = draft.delivery || (draft.delivery = dlvDefault());
   const f12 = t => { const [h, m] = t.split(':').map(Number); return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h < 12 ? 'ص' : 'م'); };
@@ -2115,11 +2605,13 @@ function renderDelivery(v) {
       <label>التوصيل بيبدأ<input class="field" type="time" id="dStart" value="${esc(D.start)}"></label>
       <label>آخر ميعاد العميل يبعت فيه الطلب<input class="field" type="time" id="dLast" value="${esc(D.last)}"></label>
       <label>الطلب بيوصل في (دقيقة)<input class="field" type="number" min="10" max="240" step="5" id="dLead" value="${D.lead}"></label>
-      <label>العميل يحجز ميعاد لحد (يوم قدام)<input class="field" type="number" min="1" max="30" id="dDays" value="${D.days}"></label>
+      <label>الحجز بميعاد («📅 ميعاد محدد»)<select class="field" id="dSched"><option value="on" ${D.sched !== 'today' && D.sched !== 'off' ? 'selected' : ''}>شغال — النهارده والأيام الجاية</option><option value="today" ${D.sched === 'today' ? 'selected' : ''}>النهارده بس (ساعة معيّنة)</option><option value="off" ${D.sched === 'off' ? 'selected' : ''}>موقوف — «في أقرب وقت» بس</option></select></label>
+      ${D.sched === 'off' || D.sched === 'today' ? '' : `<label>العميل يحجز ميعاد لحد (يوم قدام)<input class="field" type="number" min="1" max="30" id="dDays" value="${D.days}"></label>`}
       <label>المواعيد اللي يختار منها<select class="field" id="dStep">${[15, 30, 60].map(n => `<option value="${n}" ${D.step === n ? 'selected' : ''}>كل ${n === 60 ? 'ساعة' : n + ' دقيقة'}</option>`).join('')}</select></label>
     </div>
     <p class="hint" id="dSum">العميل يطلب «في أقرب وقت» من ${f12(D.start)} لحد ${f12(D.last)}، ويختار «ميعاد محدد» من ${f12(addMin(D.start, D.lead))} لحد ${f12(addMin(D.last, D.lead))}. برّه المواعيد دي العميل يقدر يبعت والطلب يطلع أول ما التوصيل يبدأ.</p>
   </section>
+  ${closingPanel()}
   <section class="panel"><h2>⛔ أيام التوصيل فيها مقفول <small>اختياري — لو فاضي التوصيل شغال كل يوم</small></h2>
     <div class="nw-url"><input class="field" type="date" id="dClosedIn" min="${today}"><button class="btn gold" id="dClosedAdd">إضافة يوم</button></div>
     <div class="chips" style="margin-top:10px">${D.closed.length ? D.closed.map(d => `<span class="chip on">${esc(d)} <button class="x" data-unclose="${esc(d)}" title="شيل">✕</button></span>`).join('') : '<span class="hint">مفيش أيام مقفولة</span>'}</div>
@@ -2146,7 +2638,8 @@ function renderDelivery(v) {
   const num = (id, k, obj = D) => { const el = $('#' + id, v); el.onchange = () => { obj[k] = Number(el.value) || 0; draft.delivery = cleanDelivery(D); Object.assign(D, draft.delivery); draft.delivery = D; up(); renderDelivery(v); }; };
   $('#dStart', v).onchange = e => { if (e.target.value) { D.start = e.target.value; up(); renderDelivery(v); } };
   $('#dLast', v).onchange = e => { if (e.target.value) { D.last = e.target.value; up(); renderDelivery(v); } };
-  num('dLead', 'lead'); num('dDays', 'days');
+  num('dLead', 'lead'); if ($('#dDays', v)) num('dDays', 'days');
+  $('#dSched', v).onchange = e => { D.sched = e.target.value; up(); renderDelivery(v); };
   $('#dStep', v).onchange = e => { D.step = +e.target.value; up(); renderDelivery(v); };
   $('#dClosedAdd', v).onclick = () => { const d = $('#dClosedIn', v).value; if (!d) return toast('اختار التاريخ الأول', 'err'); if (!D.closed.includes(d)) D.closed.push(d); D.closed.sort(); up(); renderDelivery(v); };
   $$('[data-unclose]', v).forEach(b => b.onclick = () => { D.closed = D.closed.filter(x => x !== b.dataset.unclose); up(); renderDelivery(v); });
@@ -2162,6 +2655,7 @@ function renderDelivery(v) {
   $('#payAdd', v).onclick = () => { D.pay.push({ id: 'p' + Date.now().toString(36), name: 'محفظة إلكترونية', note: 'عامل التوصيل هيقولك على الرقم تحوّل عليه', on: true }); up(); renderDelivery(v); setTimeout(() => { const l = $$('[data-pname]', v).pop(); if (l) { l.focus(); l.select(); } }, 30); };
   $('#xOn', v).onchange = e => { D.disc.on = e.target.checked; up(); };
   num('xPct', 'pct', D.disc); num('xMax', 'max', D.disc); num('xMin', 'min', D.disc);
+  bindClosing(v, () => { const y = window.scrollY; renderDelivery(v); window.scrollTo(0, y); });
 }
 
 function renderNawaqes(v) {
@@ -2524,7 +3018,7 @@ function normalize(d) {
   d.delivery = cleanDelivery(d.delivery);
   d.branches = cleanBranches(d.branches);
   d.offers = cleanOffers(d.offers);
-  d.zones = cleanZones(d.zones); d.areas = cleanAreas(d.areas);
+  d.zones = cleanZones(d.zones); d.areas = cleanAreas(d.areas); d.dz = cleanDz(d.dz); d.ui = cleanUi(d.ui); d.fx = cleanFx(d.fx); d.closing = cleanClosing(d.closing);
   d.layout = d.layout && typeof d.layout === 'object' && !Array.isArray(d.layout) ? d.layout : {};
   d.layout = Object.assign(emptyLayout(), d.layout); if (!Array.isArray(d.layout.groups)) d.layout.groups = []; if (!d.layout.order || typeof d.layout.order !== 'object') d.layout.order = {}; if (!d.layout.hidden || typeof d.layout.hidden !== 'object') d.layout.hidden = {};
   d.edits = d.edits && typeof d.edits === 'object' && !Array.isArray(d.edits) ? d.edits : {};
