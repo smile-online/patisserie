@@ -1,7 +1,7 @@
 {
  "version": 2,
- "rev": 48,
- "updated": "2026-12-06 00:06",
+ "rev": 49,
+ "updated": "2026-12-06 00:09",
  "theme": "default",
  "announce": {
   "on": false,
@@ -1290,7 +1290,7 @@
   "lead": 60,
   "days": 1,
   "step": 30,
-  "sched": "on",
+  "sched": "today",
   "closed": [],
   "pay": [
    {
