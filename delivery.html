@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>نطاق التوصيل — الموظفين</title>
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{ --teal:#00404A; --deep:#012B32; --gold:#C2AA62; --paper:#F4EFE3; --line:#e4ddcd; --ink:#1d2b2d; --muted:#6b7b7d; --ok:#1e8a4f; --warn:#a86a00; --err:#b3261e; }
+*{ box-sizing:border-box; }
+html,body{ height:100%; margin:0; }
+body{ font-family:'Tajawal',system-ui,sans-serif; background:var(--paper); color:var(--ink); display:flex; flex-direction:column; }
+header{ background:linear-gradient(90deg,var(--deep),var(--teal)); color:#fff; padding:10px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+header h1{ margin:0; font-family:'Aref Ruqaa',serif; font-size:26px; color:var(--gold); line-height:1.1; }
+header .sub{ font-size:13px; opacity:.85; }
+header .sp{ flex:1; }
+.upd{ font-size:12px; opacity:.8; display:flex; align-items:center; gap:6px; }
+.upd i{ width:8px; height:8px; border-radius:50%; background:#5fd18f; display:inline-block; }
+.upd.bad i{ background:#f07a6a; }
+main{ flex:1; display:flex; min-height:0; }
+aside{ width:410px; max-width:100%; background:#fff; border-inline-start:1px solid var(--line); overflow:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+#map{ flex:1; min-height:320px; }
+.search{ display:flex; gap:6px; }
+.search input{ flex:1; font:inherit; font-size:16px; padding:11px 13px; border:2px solid var(--line); border-radius:12px; outline:none; }
+.search input:focus{ border-color:var(--gold); }
+.btn{ font:inherit; font-weight:800; font-size:14px; border:1px solid var(--line); background:#fff; color:var(--teal); padding:8px 14px; border-radius:10px; cursor:pointer; }
+.btn.pri{ background:var(--teal); border-color:var(--teal); color:#fff; }
+.btn.sm{ padding:4px 10px; font-size:12.5px; }
+.hint{ font-size:12.5px; color:var(--muted); line-height:1.6; margin:0; }
+.card{ border:1px solid var(--line); border-radius:14px; padding:12px 14px; background:#fff; }
+.res-in{ border:2px solid var(--ok); background:#f1faf4; }
+.res-out{ border:2px solid var(--err); background:#fdf1ef; }
+.res-maybe{ border:2px solid var(--gold); background:#fffaf0; }
+.r-top{ display:flex; align-items:center; gap:8px; }
+.r-br{ font-size:22px; font-weight:900; color:var(--teal); flex:1; }
+.dot{ width:14px; height:14px; border-radius:50%; display:inline-block; flex:none; }
+.r-rows{ display:grid; grid-template-columns:auto 1fr; gap:4px 10px; margin-top:8px; font-size:14px; }
+.r-rows b{ color:var(--muted); font-weight:700; }
+.r-rows a{ color:var(--teal); font-weight:800; text-decoration:none; direction:ltr; unicode-bidi:embed; }
+.r-via{ font-size:12px; color:var(--muted); margin-top:6px; }
+.note{ font-size:12.5px; background:#FFF6DA; border:1px solid #f0d58c; color:#7a5300; border-radius:10px; padding:8px 10px; }
+.alt{ display:flex; align-items:center; gap:8px; padding:6px 0; border-top:1px dashed var(--line); font-size:14px; cursor:pointer; }
+.alt:first-of-type{ border-top:0; }
+.alt small{ color:var(--muted); margin-inline-start:auto; }
+h3{ margin:6px 0 2px; font-size:14px; color:var(--teal); }
+.chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.chip{ font:inherit; font-size:12.5px; font-weight:700; color:var(--teal); background:#fff; border:1px solid var(--line); border-radius:999px; padding:4px 11px; cursor:pointer; }
+.chip.on{ background:var(--teal); color:#fff; border-color:var(--teal); }
+.blist{ display:flex; flex-direction:column; }
+.brow{ display:flex; align-items:center; gap:8px; padding:7px 6px; border-radius:9px; cursor:pointer; font-size:14px; }
+.brow:hover{ background:#f6f1e4; }
+.brow .n{ flex:1; font-weight:700; }
+.brow small{ color:var(--muted); font-size:11.5px; }
+footer{ font-size:11.5px; color:var(--muted); text-align:center; padding:8px 0 2px; margin-top:auto; }
+.z-lbl{ background:rgba(255,255,255,.92); border:1px solid rgba(0,64,74,.25); border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.15); padding:3px 9px; text-align:center; line-height:1.35; font-family:Tajawal; }
+.z-lbl b{ display:block; font-size:12.5px; color:#00404A; } .z-lbl span{ display:block; font-size:10.5px; color:#6b7b7d; font-weight:700; }
+.z-lbl::before{ display:none; }
+.b-tip{ font-family:Tajawal; font-weight:800; font-size:12px; }
+.toast{ position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--deep); color:#fff; padding:9px 16px; border-radius:10px; font-size:14px; z-index:9999; opacity:0; transition:opacity .25s; pointer-events:none; }
+.toast.show{ opacity:1; }
+@media (max-width:860px){ main{ flex-direction:column; } aside{ width:100%; border-inline-start:0; border-bottom:1px solid var(--line); max-height:58vh; } #map{ min-height:50vh; } }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>نطاق التوصيل</h1><div class="sub">اكتب الشارع والمنطقة — يظهرلك الفرع المسؤول ووقت التوصيل</div></div>
+  <div class="sp"></div>
+  <button class="btn sm pri" id="keyBtn" type="button">🔑 أظهر تليفونات الفروع</button>
+  <div class="upd" id="upd"><i></i><span>بنحمّل البيانات...</span></div>
+</header>
+<main>
+  <aside>
+    <div class="search">
+      <input id="q" placeholder="مثال: شارع السودان، الكيت كات" autocomplete="off">
+      <button class="btn pri" id="go">بحث</button>
+    </div>
+    <p class="hint">اكتب الشارع + المنطقة، أو الصق لينك/إحداثيات جوجل ماب، أو اضغط على مكان العميل في الخريطة.</p>
+    <div id="results"></div>
+    <h3>الفروع</h3>
+    <div class="chips" id="chips"></div>
+    <div class="blist" id="blist"></div>
+    <footer>تطوير: Essam Kabil</footer>
+  </aside>
+  <div id="map"></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* تليفونات الفروع: مش مكتوبة هنا (الملف ده مفتوح لأي حد على GitHub).
+   بتيجي من شيت جوجل (تبويبة «تليفونات الفروع») بباسورد الموظفين اللي في تبويبة «الإعدادات». */
+var PHONES={}, PKEY='smile_staff_key';
+var COLORS=['#e6194b','#3cb44b','#4363d8','#f58231','#911eb4','#42d4f4','#f032e6','#9A6324','#800000','#469990','#000075','#808000'];
+var RAW='https://raw.githubusercontent.com/smile-online/patisserie/main/prices.json';
+var D={branches:[],zones:[],areas:{},dz:{}}, BR=[], ZN=[], T1=45, T2=60, FILTER='', CITYLIST=[];
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function toast(t){ var e=$('toast'); e.textContent=t; e.classList.add('show'); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove('show'); },2200); }
+function norm(s){ return String(s||'').replace(/[ً-ْٰـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+  .replace(/[٠-٩]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[،,.\-_/\\|]+/g,' ').replace(/\s+/g,' ').trim().toLowerCase(); }
+function bkey(n){ return norm(String(n||'').replace(/^\s*فرع\s*/,'')).split(' ').map(function(w){ return w.replace(/^ال(?=..)/,''); }).join(' '); }
+function km(a,b){ var R=6371,r=Math.PI/180,dLa=(b[0]-a[0])*r,dLo=(b[1]-a[1])*r,h=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)*Math.sin(dLo/2); return 2*R*Math.asin(Math.sqrt(h)); }
+function inPoly(p,poly){ var x=p[1],y=p[0],ins=false; for(var i=0,j=poly.length-1;i<poly.length;j=i++){ var xi=poly[i][1],yi=poly[i][0],xj=poly[j][1],yj=poly[j][0]; if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/((yj-yi)||1e-12)+xi)) ins=!ins; } return ins; }
+function brBy(name){ var k=bkey(name); for(var i=0;i<BR.length;i++) if(bkey(BR[i].name)===k) return BR[i]; return null; }
+function phone(b){ var k=bkey(b.name); for(var n in PHONES) if(bkey(n)===k) return PHONES[n]; return ''; }
+function eta(z){ var a=(z&&+z.t1>0)?+z.t1:T1, b=(z&&+z.t2>0)?+z.t2:T2; if(b<a) b=a; return a===b ? a+' دقيقة' : a+'–'+b+' دقيقة'; }
+function color(b){ return COLORS[Math.max(0,BR.indexOf(b))%COLORS.length]; }
+
+/* ---------- البيانات (نفس ملف المنيو) ---------- */
+function load(){
+  return fetch('prices.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .catch(function(){ return fetch(RAW+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }); })
+    .then(function(d){
+      D=d||{};
+      BR=(D.branches||[]).filter(function(b){ return b && b.name && b.on!==false && b.dlv!==false && isFinite(+b.lat) && isFinite(+b.lng); })
+        .map(function(b){ return {name:String(b.name).replace(/^\s*فرع\s*/,''), gov:b.gov||'', lat:+b.lat, lng:+b.lng, r:+b.r||0}; });
+      ZN=(D.zones||[]).filter(function(z){ return z && z.on!==false && Array.isArray(z.poly) && z.poly.length>2; });
+      var dz=D.dz||{}; T1=+dz.t1>0?+dz.t1:45; T2=Math.max(T1,+dz.t2>0?+dz.t2:60);
+      var u=$('upd'); u.className='upd'; u.lastChild.textContent='آخر تحديث للزونات: '+(D.updated||'—');
+      render(); loadPhones();
+    })
+    .catch(function(){ var u=$('upd'); u.className='upd bad'; u.lastChild.textContent='مقدرناش نحمّل الزونات — اتأكد من النت'; });
+}
+
+/* ---------- تليفونات الفروع (بالباسورد) ---------- */
+function relay(){ var r=String(D.relay||''); return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(r) ? r : ''; }
+function getKey(){ try{ return localStorage.getItem(PKEY)||''; }catch(e){ return ''; } }
+function setKey(k){ try{ if(k) localStorage.setItem(PKEY,k); else localStorage.removeItem(PKEY); }catch(e){} }
+function keyBtn(){ var b=$('keyBtn'); if(!b) return; var n=Object.keys(PHONES).length; b.textContent=n?'📞 التليفونات ظاهرة':'🔑 أظهر تليفونات الفروع'; b.className='btn sm'+(n?'':' pri'); }
+function loadPhones(ask){
+  var k=getKey(), R=relay();
+  if(!R){ keyBtn(); return; }
+  if(!k){ keyBtn(); return; }
+  fetch(R+'?a=phones&k='+encodeURIComponent(k)).then(function(r){ return r.json(); }).then(function(j){
+    if(j && j.ok){ PHONES=j.phones||{}; if(ask) toast('✓ التليفونات ظهرت'); }
+    else { PHONES={}; if(j && /غلط/.test(j.error||'')) setKey(''); if(ask) toast(j&&j.error||'مقدرناش نجيب التليفونات'); }
+    keyBtn(); var q=$('q'); if($('results').innerHTML && q && q.value) search();
+  }).catch(function(){ if(ask) toast('مقدرناش نجيب التليفونات — اتأكد من النت'); keyBtn(); });
+}
+function askKey(){
+  if(Object.keys(PHONES).length){ if(confirm('تخفي التليفونات من الجهاز ده؟')){ setKey(''); PHONES={}; keyBtn(); } return; }
+  var k=prompt('اكتب باسورد الموظفين (موجود في شيت جوجل ← تبويبة «الإعدادات»):'); if(!k) return;
+  setKey(k.trim()); loadPhones(true);
+}
+
+/* ---------- الخريطة ---------- */
+var map=L.map('map').setView([30.08,31.23],12);
+var ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
+var streets=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+var sat=L.layerGroup([L.tileLayer(ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri'}),
+  L.tileLayer(ESRI+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}),L.tileLayer(ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})]);
+L.control.layers({'🗺️ شوارع':streets,'🛰️ قمر صناعي':sat},null,{position:'topleft'}).addTo(map);
+var layer=L.layerGroup().addTo(map), pin=null, first=true;
+
+function inFilter(bname){
+  if(!FILTER) return true;
+  if(FILTER.indexOf('b:')===0) return bkey(FILTER.slice(2))===bkey(bname);
+  var g=((D.dz||{}).groups||[])[+FILTER.slice(2)]; return !!g && (g.branches||[]).some(function(x){ return bkey(x)===bkey(bname); });
+}
+function render(){
+  layer.clearLayers();
+  ZN.forEach(function(z){
+    var b=brBy(z.branch), c=b?color(b):'#888', vis=inFilter(z.branch);
+    var pg=L.polygon(z.poly,{color:c,weight:2,fillOpacity:vis?.15:.03,opacity:vis?1:.25}).addTo(layer);
+    pg.on('click',function(e){ check([e.latlng.lat,e.latlng.lng]); });
+    if(vis) L.tooltip({permanent:true,direction:'center',className:'z-lbl',interactive:false}).setLatLng(pg.getCenter())
+      .setContent('<b>'+esc(z.name)+'</b><span>'+esc(z.branch||'')+'</span>').addTo(layer);
+  });
+  BR.forEach(function(b){
+    var vis=inFilter(b.name);
+    if(!ZN.length && b.r>0 && vis) L.circle([b.lat,b.lng],{radius:b.r*1000,color:color(b),weight:1,fillOpacity:.06,interactive:false}).addTo(layer);
+    L.circleMarker([b.lat,b.lng],{radius:8,color:'#00404A',weight:2,fillColor:color(b),fillOpacity:vis?1:.3,opacity:vis?1:.3}).addTo(layer)
+      .bindTooltip(b.name,{permanent:vis && !ZN.some(function(z){ return bkey(z.branch)===bkey(b.name); }),direction:'top',offset:[0,-6],className:'b-tip'}).on('click',function(){ showBranch(b); });
+  });
+  var groups=((D.dz||{}).groups||[]).filter(function(g){ return g && g.branches && g.branches.length; });
+  $('chips').innerHTML=['<button class="chip'+(FILTER?'':' on')+'" data-f="">الكل</button>'].concat(((D.dz||{}).groups||[]).map(function(g,i){
+    return g.branches&&g.branches.length ? '<button class="chip'+(FILTER==='g:'+i?' on':'')+'" data-f="g:'+i+'">👥 '+esc(g.name)+'</button>' : ''; })).join('');
+  [].forEach.call(document.querySelectorAll('.chip'),function(c){ c.onclick=function(){ FILTER=c.getAttribute('data-f'); render(); fit(); }; });
+  $('blist').innerHTML=BR.filter(function(b){ return inFilter(b.name); }).map(function(b){
+    var n=ZN.filter(function(z){ return bkey(z.branch)===bkey(b.name); }).length;
+    return '<div class="brow" data-b="'+esc(b.name)+'"><span class="dot" style="background:'+color(b)+'"></span><span class="n">'+esc(b.name)+'</span><small>'+(n?n+' زون':(b.r?'دايرة '+b.r+' كم':''))+'</small></div>'; }).join('');
+  [].forEach.call(document.querySelectorAll('.brow'),function(r){ r.onclick=function(){ showBranch(brBy(r.getAttribute('data-b'))); }; });
+  if(first){ first=false; fit(); }
+}
+function fit(){
+  var pts=[]; ZN.forEach(function(z){ if(inFilter(z.branch)) pts=pts.concat(z.poly); }); BR.forEach(function(b){ if(inFilter(b.name)) pts.push([b.lat,b.lng]); });
+  if(pts.length) map.fitBounds(pts,{padding:[30,30]});
+}
+function showBranch(b){
+  if(!b) return; var pts=[[b.lat,b.lng]]; ZN.forEach(function(z){ if(bkey(z.branch)===bkey(b.name)) pts=pts.concat(z.poly); });
+  map.fitBounds(pts,{padding:[40,40],maxZoom:16});
+}
+
+/* ---------- تحديد الفرع: نفس ترتيب المنيو ---------- */
+function resolve(p){
+  if(ZN.length){
+    var hits=ZN.filter(function(z){ return inPoly(p,z.poly); }).map(function(z){ var b=brBy(z.branch); return b?{b:b,z:z,d:km(p,[b.lat,b.lng])}:null; }).filter(Boolean)
+      .sort(function(a,c){ return a.d-c.d; });
+    return hits.length ? {state:'in',via:'zone',b:hits[0].b,z:hits[0].z,d:hits[0].d,more:hits.slice(1)} : {state:'out',via:'zone',near:nearest(p)};
+  }
+  if(BR.some(function(b){ return b.r>0; })){
+    var ok=BR.filter(function(b){ return b.r<=0 || km(p,[b.lat,b.lng])<=b.r; }).map(function(b){ return {b:b,d:km(p,[b.lat,b.lng])}; }).sort(function(a,c){ return a.d-c.d; });
+    return ok.length ? {state:'in',via:'radius',b:ok[0].b,d:ok[0].d} : {state:'out',via:'radius',near:nearest(p)};
+  }
+  var n=nearest(p)[0]; return n ? {state:'in',via:'nearest',b:n.b,d:n.d} : {state:'',via:''};
+}
+function nearest(p){ return BR.map(function(b){ return {b:b,d:km(p,[b.lat,b.lng])}; }).sort(function(a,c){ return a.d-c.d; }).slice(0,3); }
+
+/* البحث بالكلام: شوارع ومعالم الزونات + أسماء الزونات + المناطق بالاسم */
+function textHits(q){
+  var n=' '+norm(q)+' ', out=[];
+  ZN.forEach(function(z){
+    var best='', words=[z.name].concat(z.s||[]);
+    words.forEach(function(w){ var k=norm(w); if(k.length>1 && n.indexOf(' '+k+' ')>-1 || (k.length>3 && n.indexOf(k)>-1)) if(k.length>best.length) best=w; });
+    var b=brBy(z.branch); if(best && b) out.push({kind:'zone',z:z,b:b,word:best,score:norm(best).length+1});
+  });
+  var A=D.areas||{};
+  Object.keys(A).forEach(function(k){
+    var c=k.split('|')[1]||'', ck=norm(c); if(ck.length<3 || n.indexOf(ck)<0) return;
+    if(A[k]==='-') out.push({kind:'out',word:c,gov:k.split('|')[0],score:ck.length});
+    else { var b=brBy(A[k]); if(b) out.push({kind:'area',b:b,word:c,gov:k.split('|')[0],score:ck.length}); }
+  });
+  out.sort(function(a,b){ return b.score-a.score; });
+  // «شبرا الخيمة» تغلب «شبرا»: نشيل الكلمة لو هي جزء من كلمة أطول اتلقت
+  return out.filter(function(x,i){ var k=norm(x.word); return !out.some(function(y,j){ return j<i && norm(y.word)!==k && norm(y.word).indexOf(k)>-1; }); });
+}
+
+function geocode(q){
+  var url='https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=eg&accept-language=ar&viewbox=30.95,30.35,31.6,29.85&q='+encodeURIComponent(q);
+  return fetch(url).then(function(r){ return r.ok?r.json():[]; }).then(function(j){ if(j&&j.length) return {p:[+j[0].lat,+j[0].lon],name:j[0].display_name}; throw 0; })
+    .catch(function(){
+      return fetch('https://photon.komoot.io/api/?limit=1&lat=30.08&lon=31.24&q='+encodeURIComponent(q)).then(function(r){ return r.ok?r.json():{}; }).then(function(j){
+        var f=(j.features||[])[0]; if(!f) return null; var c=f.geometry.coordinates, pr=f.properties||{};
+        if(c[1]<29.7||c[1]>30.5||c[0]<30.8||c[0]>31.7) return null;
+        return {p:[c[1],c[0]],name:[pr.name,pr.street,pr.district,pr.city].filter(Boolean).join('، ')};
+      }).catch(function(){ return null; });
+    });
+}
+function parseLL(s){
+  s=String(s||'').replace(/[٠-٩]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/٫/g,'.');
+  var m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||s.match(/(-?\d{1,2}\.\d{3,})\s*[,،\s]\s*(-?\d{1,3}\.\d{3,})/);
+  if(!m) return null; var a=+m[1],b=+m[2]; if(a>21&&a<32&&b>24&&b<37) return [a,b]; return null;
+}
+
+/* ---------- عرض النتيجة ---------- */
+function rows(b,z){
+  var ph=phone(b);
+  return '<div class="r-rows">'+(z?'<b>الزون</b><span>'+esc(z.name)+'</span>':'')+'<b>وقت التوصيل</b><span>🕒 '+eta(z)+'</span>'+
+    (ph?'<b>تليفون الفرع</b><a href="tel:'+ph+'">'+ph+'</a>':'')+'</div>';
+}
+function copyBtn(b,z){ return '<button class="btn sm" data-copy="'+esc('فرع '+b.name+(z?' — زون '+z.name:'')+' — التوصيل خلال '+eta(z))+'">📋 نسخ</button>'; }
+function mainCard(cls,b,z,body){
+  return '<div class="card '+cls+'"><div class="r-top"><span class="dot" style="background:'+color(b)+'"></span><span class="r-br">فرع '+esc(b.name)+'</span>'+copyBtn(b,z)+'</div>'+rows(b,z)+(body||'')+'</div>';
+}
+function altList(title,list){
+  if(!list.length) return ''; return '<div class="card"><div class="hint" style="margin-bottom:4px">'+title+'</div>'+list.map(function(x){
+    return '<div class="alt" data-b="'+esc(x.b.name)+'"><span class="dot" style="background:'+color(x.b)+'"></span>'+esc(x.b.name)+(x.z?' — '+esc(x.z.name):'')+(x.d!=null?'<small>'+x.d.toFixed(1)+' كم</small>':'')+'</div>'; }).join('')+'</div>';
+}
+function bind(){
+  [].forEach.call(document.querySelectorAll('.alt'),function(a){ a.onclick=function(){ showBranch(brBy(a.getAttribute('data-b'))); }; });
+  [].forEach.call(document.querySelectorAll('[data-copy]'),function(c){ c.onclick=function(){ var t=c.getAttribute('data-copy');
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){ toast('اتنسخ ✓'); },function(){ prompt('انسخ:',t); }); }; });
+}
+function placePin(p,label){
+  if(pin) map.removeLayer(pin);
+  pin=L.marker(p,{icon:L.divIcon({className:'',html:'<div style="font-size:30px;line-height:30px">📍</div>',iconSize:[30,30],iconAnchor:[15,30]})}).addTo(map);
+  if(label) pin.bindPopup(esc(label)).openPopup();
+}
+function geoHtml(p,txt){
+  var R=resolve(p), h='';
+  var via={zone:'من الزون المرسومة',radius:'من المسافة من الفرع (مفيش زونات مرسومة)',nearest:'أقرب فرع (مفيش زونات ولا مسافات متحددة)'}[R.via]||'';
+  if(R.state==='in'){
+    h+=mainCard('res-in',R.b,R.z,'<div class="r-via">✅ '+via+' — يبعد '+R.d.toFixed(1)+' كم عن الفرع</div>');
+    if(R.more&&R.more.length) h+=altList('زونات تانية بتغطي نفس المكان:',R.more);
+    var th=txt?txt.filter(function(x){ return x.b; }):[];
+    if(th.length && bkey(th[0].b.name)!==bkey(R.b.name)) h+='<div class="note">⚠️ الكلام اللي اتكتب («'+esc(th[0].word)+'») تبع فرع <b>'+esc(th[0].b.name)+'</b>، والمكان على الخريطة تبع <b>'+esc(R.b.name)+'</b>. اتأكد من العنوان مع العميل.</div>';
+  }else if(R.state==='out'){
+    h+='<div class="card res-out"><div class="r-br" style="color:var(--err)">🚫 برّه نطاق التوصيل</div><p class="hint">قول للعميل: «منطقتك خارج نطاق التوصيل» — ممكن يستلم تيك أواي من أقرب فرع.</p></div>';
+    h+=altList('أقرب فروع:',R.near||[]);
+  }
+  return h;
+}
+function check(p,label,txt){
+  placePin(p,label);
+  $('results').innerHTML=geoHtml(p,txt)+(label?'<p class="hint">📍 '+esc(label)+'</p>':'');
+  bind();
+}
+function search(){
+  var q=$('q').value.trim(); if(!q) return;
+  var ll=parseLL(q); if(ll){ map.setView(ll,16); check(ll,'الإحداثيات اللي اتلصقت'); return; }
+  var th=textHits(q);
+  $('results').innerHTML='<div class="card hint">⏳ بندوّر على العنوان...</div>';
+  geocode(q).then(function(g){
+    // الأولوية: شوارع/معالم الزون (مكتوبة بإيد الإدارة) ← مكان العنوان على الخريطة ← المنطقة بالاسم
+    var zt=th.filter(function(x){ return x.kind==='zone'; });
+    var top=zt.length ? zt[0] : (g ? null : th[0]);
+    if(top){
+      var h='';
+      if(top.kind==='out') h='<div class="card res-out"><div class="r-br" style="color:var(--err)">🚫 برّه نطاق التوصيل</div><p class="hint">«'+esc(top.word)+'» في '+esc(top.gov)+' متسجلة برّه التوصيل.</p></div>';
+      else h=mainCard('res-in',top.b,top.kind==='zone'?top.z:null,'<div class="r-via">✅ '+(top.kind==='zone'?'من شوارع/معالم الزون':'من المناطق بالاسم')+' («'+esc(top.word)+'»)</div>');
+      var others=th.slice(1).filter(function(x){ return x.b && (!top.b || bkey(x.b.name)!==bkey(top.b.name)); });
+      h+=altList('فروع تانية ممكن تكون:',others.map(function(x){ return {b:x.b,z:x.z}; }));
+      if(g){ placePin(g.p,g.name); map.setView(g.p,15);
+        var R=resolve(g.p);
+        if(R.state==='in' && top.b && bkey(R.b.name)!==bkey(top.b.name)) h+='<div class="note">⚠️ المكان اللي لقيناه على الخريطة تبع فرع <b>'+esc(R.b.name)+'</b>'+(R.z?' (زون '+esc(R.z.name)+')':'')+'. اتأكد من العنوان مع العميل أو اضغط على مكانه في الخريطة.</div>';
+        h+='<p class="hint">📍 '+esc(g.name)+'</p>';
+      } else if(top.kind==='zone'){ map.fitBounds(top.z.poly,{padding:[40,40]}); }
+      else if(top.b) showBranch(top.b);
+      $('results').innerHTML=h; bind(); return;
+    }
+    if(g){ map.setView(g.p,15); check(g.p,g.name,th); return; }
+    $('results').innerHTML='<div class="card res-maybe"><b>❌ مالقيناش العنوان</b><p class="hint">جرّب تكتب المنطقة بشكل تاني أو شارع رئيسي قريب، أو اضغط على مكان العميل في الخريطة مباشرة. ولو العنوان بيتكرر، ضيفه في «شوارع ومعالم الزون» من لوحة التحكم.</p></div>';
+  });
+}
+$('go').onclick=search;
+$('keyBtn').onclick=askKey;
+$('q').addEventListener('keydown',function(e){ if(e.key==='Enter') search(); });
+map.on('click',function(e){ check([e.latlng.lat,e.latlng.lng]); });
+
+load();
+setInterval(load,5*60*1000); // تحديث كل 5 دقايق
+</script>
+</body>
+</html>
