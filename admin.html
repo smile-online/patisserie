@@ -381,6 +381,15 @@ div.theme-card{ cursor:pointer; }
 .z-tools{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
 .z-map{ height:min(78vh,780px); min-height:460px; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#eef3f2; }
 .z-list{ display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:10px; }
+.z-bgrp{ margin-top:12px; } .z-bgrp.nob .z-bh{ background:#fff6e5; border-color:#f0d58c; }
+.z-bh{ width:100%; display:flex; align-items:center; gap:8px; font:inherit; text-align:right; background:#f4efe3; border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin-bottom:8px; cursor:pointer; color:var(--teal); }
+.z-bh b{ font-size:15px; } .z-bh small{ color:var(--muted); font-weight:700; } .z-bh .z-car{ margin-inline-start:auto; font-size:13px; color:var(--muted); }
+.z-dupwarn{ background:#fdf1ef; border:1px solid #f3b8b1; color:#a3271b; border-radius:10px; padding:10px 12px; font-size:13px; font-weight:700; line-height:1.8; margin-bottom:10px; }
+.z-csug{ flex-basis:100%; font-size:12.5px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px 8px; } .z-csug:empty{ display:none; }
+.z-csug span{ background:#f4efe3; border-radius:999px; padding:1px 8px; } .z-csug small{ color:#9aa; } .z-csug .bad{ color:#a3271b; }
+.z-cadd{ flex-wrap:wrap; }
+.z-cdel{ border:0; background:none; color:#b3261e; cursor:pointer; font-weight:900; padding:0 3px; }
+.z-areas label.z-flash{ animation:zfl 1.8s ease 2; } @keyframes zfl{ 0%,100%{ box-shadow:none; } 50%{ box-shadow:0 0 0 4px rgba(201,162,75,.55); } }
 .z-row{ display:flex; flex-direction:column; gap:7px; border:1px solid var(--line); border-radius:14px; padding:10px; background:#fff; }
 .z-head{ display:flex; align-items:center; gap:8px; } .z-head .field{ flex:1; font-weight:800; }
 .z-eta{ display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:var(--teal); } .z-eta .field{ width:70px; text-align:center; }
@@ -419,7 +428,7 @@ div.theme-card{ cursor:pointer; }
 .z-search{ display:inline-flex; gap:6px; margin-inline-start:auto; } .z-search .field{ width:240px; padding:8px 12px; font-size:14px; }
 .z-tip{ font-weight:800; font-size:11px; padding:1px 6px; }
 .z-rad{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; }
-.z-rad label{ display:flex; align-items:center; gap:6px; font-weight:700; color:var(--teal); font-size:13.5px; } .z-rad label span{ flex:1; } .z-rad .field{ width:80px; padding:7px 8px; }
+.z-rad label{ display:flex; align-items:center; gap:6px; font-weight:700; color:var(--teal); font-size:13.5px; border:1px solid var(--line); border-radius:10px; padding:5px 10px; background:#fff; } .z-rad label span:not(.z-dot){ flex:1; } .z-rad .field{ width:80px; padding:7px 8px; } .z-rad label i{ font-style:normal; color:var(--muted); font-size:12.5px; }
 .z-areas{ display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:6px; }
 .z-areas label{ display:flex; align-items:center; gap:6px; font-size:13.5px; font-weight:700; color:var(--teal); border:1px solid var(--line); border-radius:10px; padding:4px 8px; background:#fff; }
 .z-areas label span{ flex:1; } .z-areas .field{ width:130px; padding:6px 8px; font-size:13px; }
@@ -1998,6 +2007,7 @@ const RELAY_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 const nA = s => String(s == null ? '' : s).replace(/[ً-ْٰـ]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
   .replace(/[إأآا]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ء/g, '')
   .replace(/[\/،,\-–—_.:|()\[\]"'«»×*]/g, ' ').toLowerCase().replace(/\s+/g, ' ').trim();
+const nCity = s => nA(s).split(' ').map(w => w.replace(/^ال(?=..)/, '')).join('');
 const nBranch = s => nA(s).replace(/^فرع\s*/, '').split(' ').map(w => w.replace(/^ال(?=..)/, '')).join(' ');
 const SIZE_WORDS = /\b(مقاس|حجم|كيلو|نص|ربع|ك|قطعه|دسته|صغير|كبير|وسط|ميني)\b|\b\d+\b/g;
 let relayCache = null; // { at, products, branches, fetchedAt, url }
@@ -2175,12 +2185,15 @@ function zKml(Z) {
     Z.filter(z => z.poly.length > 2).map(z => `<Placemark><name>${x(z.name)}</name><description>${x('فرع ' + (z.branch || '؟') + (z.on ? '' : ' — متوقف'))}</description><Polygon><outerBoundaryIs><LinearRing><coordinates>${z.poly.concat([z.poly[0]]).map(p => p[1] + ',' + p[0] + ',0').join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`).join('\n') +
     '\n</Document></kml>';
 }
-let zOpen = new Set(), zFull = false, zFilter = '', zLabels = true, zBase = 'streets';
+let zOpen = new Set(), zShut = new Set(), zNewCity = '', zFull = false, zFilter = '', zLabels = true, zBase = 'streets';
 function renderZones(v) {
   const Z = draft.zones || (draft.zones = []), B = (draft.branches || []).filter(b => b.on !== false && b.dlv !== false && isFinite(b.lat));
   const AR = draft.areas || (draft.areas = {});
   const DZ = draft.dz = cleanDz(draft.dz);
   const up = () => refresh(false);
+  { const bi = n => { if (!n) return -1; const k = B.findIndex(b => b.name === n); return k < 0 ? 999 : k; };
+    const sorted = Z.map((z, k) => [z, k]).sort((a, b) => (bi(a[0].branch) - bi(b[0].branch)) || (a[1] - b[1])).map(x => x[0]);
+    if (sorted.some((z, k) => z !== Z[k])) { Z.splice(0, Z.length, ...sorted); up(); } }
   const col = name => ZCOLORS[Math.max(0, B.findIndex(b => b.name === name)) % ZCOLORS.length];
   const brOpts = sel => `<option value="">اختار الفرع</option>` + B.map(b => `<option ${b.name === sel ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
   const govs = [...new Set([...Object.keys(siteCities), ...Object.keys(DZ.cities)])];
@@ -2194,6 +2207,9 @@ function renderZones(v) {
     return (ov.length ? ` — <b style="color:#b7791f">متداخل مع «${esc(ov.join('»، «'))}»</b>` : '') +
       gp.map(x => ` — <b style="color:#b7791f">فراغ ~${Math.round(x[1] * 1000)} م بينه وبين «${esc(x[0].name)}»</b>`).join('');
   };
+  const zGroups = () => { const out = []; Z.forEach((z, i) => { let g = out.find(x => x.name === (z.branch || '')); if (!g) out.push(g = { name: z.branch || '', list: [] }); g.list.push({ z, i }); }); return out; };
+  const zPrev = i => { for (let k = i - 1; k >= 0; k--) if ((Z[k].branch || '') === (Z[i].branch || '')) return k; return -1; };
+  const zNext = i => { for (let k = i + 1; k < Z.length; k++) if ((Z[k].branch || '') === (Z[i].branch || '')) return k; return -1; };
   const chip = (key, label, c) => `<button class="z-chip ${zFilter === key ? 'on' : ''}" data-zfl="${esc(key)}">${c ? `<span class="z-dot" style="background:${c}"></span>` : ''}${esc(label)}</button>`;
   v.innerHTML = `<div class="page-h"><div><h1>نطاق التوصيل</h1><p>الموقع بيحدد الفرع المسؤول بالترتيب ده: <b>الزون المرسومة</b> ← لو مفيش زونات: <b>المسافة من كل فرع</b> ← لو العميل ماحددش موقعه: <b>المنطقة بالاسم</b>. العميل اللي برّه النطاق بيظهرله «منطقتك خارج نطاق التوصيل» ومش بيقدر يبعت. صفحة الموظفين (<a href="delivery.html" target="_blank" rel="noopener">delivery.html</a>) بتقرا نفس الزونات دي.</p></div></div>
   <section class="panel z-panel ${zFull ? 'z-full' : ''}"><h2>🗺️ الزونات المرسومة <small>${Z.filter(z => z.on).length} زون شغال — ${Z.length ? 'أي عنوان برّه الزونات دي = برّه التوصيل' : 'مفيش زونات لسه'}</small></h2>
@@ -2208,31 +2224,40 @@ function renderZones(v) {
     <div id="zMap" class="z-map"><div class="hint" style="padding:20px">بنحمّل الخريطة...</div></div>
     <p class="hint" style="margin:8px 0 14px">💡 كليك على أي حتة في الخريطة وإنت مش بترسم — هيقولك المكان ده تبع أنهي زون. زرار الطبقات فوق على الشمال بيبدّل لصور القمر الصناعي.</p>
     <div class="z-def">🕒 وقت التوصيل الافتراضي: من <input class="field" type="number" min="5" max="300" id="zT1" value="${DZ.t1}"> لـ <input class="field" type="number" min="5" max="600" id="zT2" value="${DZ.t2}"> دقيقة <small class="hint">— أي زون مالوش وقت خاص بياخد ده، وبيظهر للعميل وللموظف.</small></div>
-    <div class="z-list">${Z.map((z, i) => !shown(z) ? '' : `<div class="z-row ${z.on ? '' : 'off'} ${zEdit === z.id ? 'edit' : ''}" data-i="${i}">
+    ${Z.length ? zGroups().map(g => { const items = g.list.filter(x => shown(x.z)); if (!items.length) return '';
+      const key = g.name || '-', shut = zShut.has(key);
+      return `<div class="z-bgrp ${g.name ? '' : 'nob'}"><button type="button" class="z-bh" data-gshut="${esc(key)}"><span class="z-dot" style="background:${g.name ? col(g.name) : '#bbb'}"></span><b>${g.name ? 'فرع ' + esc(g.name) : '⚠ من غير فرع — اختارله فرع'}</b><small>${items.length} زون${items.filter(x => x.z.on).length < items.length ? ' · ' + items.filter(x => !x.z.on).length + ' موقوف' : ''}</small><span class="z-car">${shut ? '◂' : '▾'}</span></button>
+      ${shut ? '' : `<div class="z-list">${items.map(({ z, i }) => `<div class="z-row ${z.on ? '' : 'off'} ${zEdit === z.id ? 'edit' : ''}" data-i="${i}">
         <div class="z-head"><span class="z-dot" style="background:${col(z.branch)}"></span><input class="field" data-zn value="${esc(z.name)}" placeholder="اسم الزون"></div>
         <select class="field" data-zb>${brOpts(z.branch)}</select>
         <div class="z-eta">🕒 من <input class="field" type="number" min="0" data-zt1 value="${z.t1 || ''}" placeholder="${DZ.t1}"> لـ <input class="field" type="number" min="0" data-zt2 value="${z.t2 || ''}" placeholder="${DZ.t2}"> د</div>
         <details class="z-st" data-op="${z.id}" ${zOpen.has(z.id) ? 'open' : ''}><summary>🏘️ شوارع ومعالم الزون (${(z.s || []).length})</summary><textarea class="field" data-zs rows="4" placeholder="كل شارع أو معلم في سطر — الموظف بيلاقي الزون لما يكتب أي واحد منهم">${esc((z.s || []).join('\n'))}</textarea></details>
-        <div class="z-acts"><label class="sw"><input type="checkbox" data-zo ${z.on ? 'checked' : ''}> شغال</label><button class="btn ghost sm" data-ze>${zEdit === z.id ? 'خلّص' : '✏️ رسم'}</button><button class="btn ghost sm" data-zf title="وريني">🔍</button><button class="btn ghost sm" data-zx>🗑</button></div>
-        <small class="hint">${z.poly.length} نقطة${z.poly.length > 2 ? ' · ' + zArea(z.poly).toFixed(2) + ' كم²' : ''}${!z.branch ? ' — <b style="color:var(--err)">اختار الفرع</b>' : ''}${zCross(z.poly) ? ' — <b style="color:var(--err)">⚠ خطوط متقاطعة</b>' : ''}${warn(z)}</small></div>`).join('') || '<p class="hint">ارسم زون لكل فرع، أو استورد الزونات من جوجل My Maps.</p>'}</div>
+        <div class="z-acts"><label class="sw"><input type="checkbox" data-zo ${z.on ? 'checked' : ''}> شغال</label><button class="btn ghost sm" data-ze>${zEdit === z.id ? 'خلّص' : '✏️ رسم'}</button><button class="btn ghost sm" data-zf title="وريني">🔍</button><button class="btn ghost sm" data-zup title="لفوق جوه الفرع" ${zPrev(i) < 0 ? 'disabled' : ''}>▲</button><button class="btn ghost sm" data-zdn title="لتحت جوه الفرع" ${zNext(i) < 0 ? 'disabled' : ''}>▼</button><button class="btn ghost sm" data-zx>🗑</button></div>
+        <small class="hint">${z.poly.length} نقطة${z.poly.length > 2 ? ' · ' + zArea(z.poly).toFixed(2) + ' كم²' : ''}${!z.branch ? ' — <b style="color:var(--err)">اختار الفرع</b>' : ''}${zCross(z.poly) ? ' — <b style="color:var(--err)">⚠ خطوط متقاطعة</b>' : ''}${warn(z)}</small></div>`).join('')}</div>`}</div>`; }).join('') : '<p class="hint">ارسم زون لكل فرع، أو استورد الزونات من جوجل My Maps.</p>'}
     <details class="z-grp" data-op="grp" ${zOpen.has('grp') ? 'open' : ''}><summary>👥 مجموعات الفروع (للفلتر فوق)</summary>
       ${DZ.groups.map((g, i) => `<div class="z-grow" data-gi="${i}"><input class="field" data-gn value="${esc(g.name)}"><div class="z-gb">${B.map(b => `<label><input type="checkbox" data-gb="${esc(b.name)}" ${g.branches.includes(b.name) ? 'checked' : ''}> ${esc(b.name)}</label>`).join('')}</div><button class="btn ghost sm" data-gx>🗑</button></div>`).join('')}
       <button class="btn ghost sm" id="zGAdd">+ مجموعة جديدة</button></details>
   </section>
   <section class="panel"><h2>📏 المسافة من كل فرع <small>بتشتغل بس لو مفيش زونات مرسومة — 0 = من غير حد</small></h2>
-    <div class="z-rad">${B.map(b => `<label><span>${esc(b.name)}</span><input class="field" type="number" min="0" max="50" step="0.5" data-r="${esc(b.name)}" value="${b.r || 0}"> كم</label>`).join('')}</div>
+    <div class="z-rad">${B.map(b => `<label><span class="z-dot" style="background:${col(b.name)}"></span><span>${esc(b.name)}</span><input class="field" type="number" min="0" max="50" step="0.5" data-r="${esc(b.name)}" value="${b.r || 0}"><i>كم</i></label>`).join('')}</div>
   </section>
   <section class="panel"><h2>🏘️ المناطق بالاسم <small>للعميل اللي ماحددش موقعه — «—» = مش متحدد (الطلب يتبعت عادي من غير فرع). المناطق اللي بتضيفها بتظهر للعميل في اختيار العنوان.</small></h2>
+    ${(() => { const seen = {}, dup = []; govs.forEach(g => [...new Set([...(siteCities[g] || []), ...(DZ.cities[g] || [])])].forEach(c => { const k = nCity(c); if (seen[k]) dup.push(`«${esc(c)}» (${esc(g)}) = «${esc(seen[k].c)}» (${esc(seen[k].g)})`); else seen[k] = { c, g }; }));
+      return dup.length ? `<div class="z-dupwarn">⚠ فيه مناطق متكررة بأسماء شبه بعض — امسح واحدة من كل اتنين:<br>${dup.join('<br>')}</div>` : ''; })()}
     ${govs.length ? govs.map(g => { const base = siteCities[g] || [], add = DZ.cities[g] || [], custom = !siteCities[g];
       const all = [...new Set([...base, ...add])].sort((a, b) => a.localeCompare(b, 'ar'));
       return `<h3 class="off-h z-govh">${esc(g)}${custom ? ` <small class="z-new">محافظة مضافة</small> <button class="btn ghost sm" data-gdel="${esc(g)}">🗑 مسح المحافظة</button>` : ''}</h3>
       <div class="z-areas">${all.map(c => { const k = g + '|' + c, val = AR[k] || '', mine = !base.includes(c);
-        return `<label class="${val === '-' ? 'out' : val ? 'in' : ''}"><span>${esc(c)}${mine ? ' <small class="z-new">جديدة</small>' : ''}</span><select class="field" data-area="${esc(k)}"><option value="">—</option><option value="-" ${val === '-' ? 'selected' : ''}>🚫 برّه التوصيل</option>${B.map(b => `<option ${b.name === val ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select>${mine ? `<button type="button" class="z-cx" data-cdel="${esc(k)}" title="مسح المنطقة">✕</button>` : ''}</label>`; }).join('')}
-        <div class="z-cadd"><input class="field" data-caddq="${esc(g)}" placeholder="+ منطقة جديدة في ${esc(g)}"><button class="btn ghost sm" data-cadd="${esc(g)}">إضافة</button></div></div>`; }).join('') : '<p class="hint">بنحمّل المناطق من الموقع...</p>'}
+        return `<label class="${val === '-' ? 'out' : val ? 'in' : ''}${zNewCity === k ? ' z-flash' : ''}" data-ck="${esc(k)}"><span>${esc(c)}${mine ? ' <small class="z-new">جديدة</small> <button type="button" class="z-cdel" data-cdel="' + esc(k) + '" title="مسح المنطقة">✕</button>' : ''}</span><select class="field" data-area="${esc(k)}"><option value="">—</option><option value="-" ${val === '-' ? 'selected' : ''}>🚫 برّه التوصيل</option>${B.map(b => `<option ${b.name === val ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select>${mine ? `<button type="button" class="z-cx" data-cdel="${esc(k)}" title="مسح المنطقة">✕</button>` : ''}</label>`; }).join('')}
+        <div class="z-cadd"><input class="field" data-caddq="${esc(g)}" placeholder="+ منطقة جديدة في ${esc(g)}" autocomplete="off"><button class="btn ghost sm" data-cadd="${esc(g)}">إضافة</button><div class="z-csug" data-csug="${esc(g)}"></div></div></div>`; }).join('') : '<p class="hint">بنحمّل المناطق من الموقع...</p>'}
     <div class="z-cadd z-govadd"><input class="field" id="zGovQ" placeholder="اسم محافظة جديدة (مثلاً: القليوبية)"><button class="btn gold sm" id="zGovAdd">+ إضافة محافظة</button></div>
   </section>`;
   // ---- الأحداث ----
   const again = () => { up(); renderZones(v); };
+  $$('[data-gshut]', v).forEach(b => b.onclick = () => { const k = b.dataset.gshut; zShut.has(k) ? zShut.delete(k) : zShut.add(k); renderZones(v); });
+  $$('.z-row', v).forEach(r => { const i = +r.dataset.i;
+    const mv = j => { if (j < 0) return; [Z[i], Z[j]] = [Z[j], Z[i]]; again(); };
+    const u = $('[data-zup]', r), d = $('[data-zdn]', r); if (u) u.onclick = () => mv(zPrev(i)); if (d) d.onclick = () => mv(zNext(i)); });
   $('#zAdd', v).onclick = () => { const z = { id: 'z' + Date.now().toString(36), name: 'زون ' + (Z.length + 1), branch: zFilter[0] === 'b' ? zFilter.slice(2) : '', on: true, poly: [], t1: 0, t2: 0, s: [], _draft: true }; Z.push(z); zEdit = z.id; zHist = []; zOrig = null; renderZones(v); };
   const done = () => { const z = Z.find(x => x.id === zEdit); zEdit = null; zHist = []; zOrig = null; if (z && z.poly.length < 3) { Z.splice(Z.indexOf(z), 1); toast('الزون محتاج 3 نقط على الأقل — اتمسح', 'err'); } else if (z) { delete z._draft; if (!z.branch) toast('اختار الفرع بتاع «' + z.name + '»', 'err'); } again(); };
   const dn = $('#zDone', v); if (dn) dn.onclick = done;
@@ -2262,7 +2287,7 @@ function renderZones(v) {
     toast(`اتضاف ${got.length} زون — راجع الفرع بتاع كل زون`, 'ok'); again(); };
   $$('.z-row', v).forEach(r => { const z = Z[+r.dataset.i];
     $('[data-zn]', r).onchange = e => { z.name = e.target.value.trim() || z.name; again(); };
-    $('[data-zb]', r).onchange = e => { z.branch = e.target.value; again(); };
+    $('[data-zb]', r).onchange = e => { z.branch = e.target.value; Z.splice(Z.indexOf(z), 1); Z.push(z); again(); };  // يروح آخر زونات فرعه الجديد
     $('[data-zo]', r).onchange = e => { z.on = e.target.checked; again(); };
     $('[data-zt1]', r).onchange = $('[data-zt2]', r).onchange = () => { const a = Math.max(0, Math.round(+$('[data-zt1]', r).value || 0)), b = Math.max(0, Math.round(+$('[data-zt2]', r).value || 0)); z.t1 = a; z.t2 = b && a && b < a ? a : b; again(); };
     $('[data-zs]', r).onchange = e => { z.s = [...new Set(e.target.value.split(/\n|،|,/).map(s => s.trim()).filter(Boolean))].slice(0, 80); again(); };
@@ -2279,9 +2304,19 @@ function renderZones(v) {
   $$('details[data-op]', v).forEach(d => d.ontoggle = () => { if (d.open) zOpen.add(d.dataset.op); else zOpen.delete(d.dataset.op); });
   $$('[data-r]', v).forEach(i => i.onchange = () => { const b = draft.branches.find(x => x.name === i.dataset.r); if (b) { b.r = Math.max(0, Math.min(50, +i.value || 0)); up(); } });
   $$('[data-area]', v).forEach(sel => sel.onchange = () => { const k = sel.dataset.area; if (sel.value) AR[k] = sel.value; else delete AR[k]; sel.parentElement.className = sel.value === '-' ? 'out' : sel.value ? 'in' : ''; up(); });
+  // كل المناطق في كل المحافظات — علشان نمنع التكرار حتى لو مكتوبة بشكل مختلف (الوراق/وراق، ارض/أرض، امبابه/إمبابة)
+  const allCities = () => { const out = []; govs.forEach(g => [...new Set([...(siteCities[g] || []), ...(DZ.cities[g] || [])])].forEach(c => out.push({ c, g }))); return out; };
   const addCity = g => { const q = v.querySelector(`[data-caddq="${CSS.escape(g)}"]`), c = cleanTxt(q && q.value, 60).replace(/\|/g, ''); if (!c) return;
-    if ((siteCities[g] || []).concat(DZ.cities[g] || []).some(x => nA(x) === nA(c))) return toast('المنطقة دي موجودة بالفعل', 'err');
-    (DZ.cities[g] = DZ.cities[g] || []).push(c); toast(`✓ اتضافت «${c}» — اختار الفرع بتاعها`, 'ok'); again(); };
+    const hit = allCities().find(x => nCity(x.c) === nCity(c));
+    if (hit) { toast(`⚠ المنطقة دي موجودة بالفعل باسم «${hit.c}» في ${hit.g} — مااتضافتش`, 'err'); zNewCity = hit.g + '|' + hit.c; renderZones(v); return; }
+    (DZ.cities[g] = DZ.cities[g] || []).push(c); zNewCity = g + '|' + c; toast(`✓ اتضافت «${c}» — اختار الفرع بتاعها`, 'ok'); again(); };
+  $$('[data-caddq]', v).forEach(i => i.oninput = () => { const box = v.querySelector(`[data-csug="${CSS.escape(i.dataset.caddq)}"]`), t = nCity(i.value); if (!box) return;
+    if (t.length < 2) { box.innerHTML = ''; return; }
+    const sim = allCities().filter(x => nCity(x.c).includes(t) || t.includes(nCity(x.c))).slice(0, 6);
+    const same = sim.find(x => nCity(x.c) === t);
+    box.innerHTML = sim.length ? (same ? `<b class="bad">⚠ موجودة بالفعل: «${esc(same.c)}» (${esc(same.g)})</b>` : 'شبهها: ') + sim.filter(x => x !== same).map(x => `<span>${esc(x.c)} <small>${esc(x.g)}</small></span>`).join('') : ''; });
+  $$('[data-cdel]', v).forEach(b => b.onclick = e => { e.preventDefault(); const [g, c] = b.dataset.cdel.split('|'); DZ.cities[g] = (DZ.cities[g] || []).filter(x => x !== c); delete AR[g + '|' + c]; again(); });
+  if (zNewCity) { const el = v.querySelector(`[data-ck="${CSS.escape(zNewCity)}"]`); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); zNewCity = ''; }
   $$('[data-cadd]', v).forEach(b => b.onclick = () => addCity(b.dataset.cadd));
   $$('[data-caddq]', v).forEach(i => i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addCity(i.dataset.caddq); } });
   $$('[data-cdel]', v).forEach(b => b.onclick = async e => { e.preventDefault(); const [g, c] = b.dataset.cdel.split('|'); if (!await confirmBox('مسح منطقة', `هتمسح «${c}» من ${g}؟`)) return;
