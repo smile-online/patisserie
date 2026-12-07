@@ -251,9 +251,10 @@ function parseLL(s){
 function rows(b,z){
   var ph=phone(b);
   return '<div class="r-rows">'+(z?'<b>الزون</b><span>'+esc(z.name)+'</span>':'')+'<b>وقت التوصيل</b><span>🕒 '+eta(z)+'</span>'+
+    '<b>رسوم التوصيل</b><span>'+(z && +z.fee>0 ? '💰 '+(+z.fee)+' ج' : 'مش متحددة — قدّرها للعميل')+'</span>'+
     (ph?'<b>تليفون الفرع</b><a href="tel:'+ph+'">'+ph+'</a>':'')+'</div>';
 }
-function copyBtn(b,z){ return '<button class="btn sm" data-copy="'+esc('فرع '+b.name+(z?' — زون '+z.name:'')+' — التوصيل خلال '+eta(z))+'">📋 نسخ</button>'; }
+function copyBtn(b,z){ return '<button class="btn sm" data-copy="'+esc('فرع '+b.name+(z?' — زون '+z.name:'')+' — التوصيل خلال '+eta(z)+(z && +z.fee>0 ? ' — رسوم التوصيل '+(+z.fee)+' ج' : ''))+'">📋 نسخ</button>'; }
 function mainCard(cls,b,z,body){
   return '<div class="card '+cls+'"><div class="r-top"><span class="dot" style="background:'+color(b)+'"></span><span class="r-br">فرع '+esc(b.name)+'</span>'+copyBtn(b,z)+'</div>'+rows(b,z)+(body||'')+'</div>';
 }

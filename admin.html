@@ -381,6 +381,7 @@ div.theme-card{ cursor:pointer; }
 .z-tools{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
 .z-map{ height:min(78vh,780px); min-height:460px; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#eef3f2; }
 .z-list{ display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:10px; }
+.z-fee small{ color:var(--muted); font-weight:600; font-size:11.5px; }
 .z-bgrp{ margin-top:12px; } .z-bgrp.nob .z-bh{ background:#fff6e5; border-color:#f0d58c; }
 .z-bh{ width:100%; display:flex; align-items:center; gap:8px; font:inherit; text-align:right; background:#f4efe3; border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin-bottom:8px; cursor:pointer; color:var(--teal); }
 .z-bh b{ font-size:15px; } .z-bh small{ color:var(--muted); font-weight:700; } .z-bh .z-car{ margin-inline-start:auto; font-size:13px; color:var(--muted); }
@@ -2102,6 +2103,7 @@ function cleanZones(x) {
   if (!Array.isArray(x)) return [];
   return x.slice(0, 80).map(z => ({ id: cleanTxt(z && z.id, 20) || ('z' + Math.random().toString(36).slice(2, 8)), name: cleanTxt(z && z.name, 60) || 'زون', branch: cleanTxt(String(z && z.branch || '').replace(/^\s*فرع\s*/, ''), 40), on: !(z && z.on === false),
     t1: Math.max(0, Math.min(300, Math.round(+(z && z.t1) || 0))), t2: Math.max(0, Math.min(600, Math.round(+(z && z.t2) || 0))),
+    fee: Math.max(0, Math.min(1000, Math.round(+(z && z.fee) || 0))),
     s: [...new Set((Array.isArray(z && z.s) ? z.s : []).map(t => cleanTxt(t, 60)).filter(Boolean))].slice(0, 80),
     poly: zUniq((Array.isArray(z && z.poly) ? z.poly : []).slice(0, 500).map(p => [Math.round(+p[0] * 1e6) / 1e6, Math.round(+p[1] * 1e6) / 1e6]).filter(p => p[0] > 21 && p[0] < 32 && p[1] > 24 && p[1] < 37)) }))
     .filter(z => z.poly.length > 2 || z._draft);
@@ -2231,6 +2233,7 @@ function renderZones(v) {
         <div class="z-head"><span class="z-dot" style="background:${col(z.branch)}"></span><input class="field" data-zn value="${esc(z.name)}" placeholder="اسم الزون"></div>
         <select class="field" data-zb>${brOpts(z.branch)}</select>
         <div class="z-eta">🕒 من <input class="field" type="number" min="0" data-zt1 value="${z.t1 || ''}" placeholder="${DZ.t1}"> لـ <input class="field" type="number" min="0" data-zt2 value="${z.t2 || ''}" placeholder="${DZ.t2}"> د</div>
+        <div class="z-eta z-fee">💰 رسوم التوصيل <input class="field" type="number" min="0" data-zfee value="${z.fee || ''}" placeholder="—"> ج <small>${z.fee ? '' : 'فاضي = يحددها موظف خدمة العملاء'}</small></div>
         <details class="z-st" data-op="${z.id}" ${zOpen.has(z.id) ? 'open' : ''}><summary>🏘️ شوارع ومعالم الزون (${(z.s || []).length})</summary><textarea class="field" data-zs rows="4" placeholder="كل شارع أو معلم في سطر — الموظف بيلاقي الزون لما يكتب أي واحد منهم">${esc((z.s || []).join('\n'))}</textarea></details>
         <div class="z-acts"><label class="sw"><input type="checkbox" data-zo ${z.on ? 'checked' : ''}> شغال</label><button class="btn ghost sm" data-ze>${zEdit === z.id ? 'خلّص' : '✏️ رسم'}</button><button class="btn ghost sm" data-zf title="وريني">🔍</button><button class="btn ghost sm" data-zup title="لفوق جوه الفرع" ${zPrev(i) < 0 ? 'disabled' : ''}>▲</button><button class="btn ghost sm" data-zdn title="لتحت جوه الفرع" ${zNext(i) < 0 ? 'disabled' : ''}>▼</button><button class="btn ghost sm" data-zx>🗑</button></div>
         <small class="hint">${z.poly.length} نقطة${z.poly.length > 2 ? ' · ' + zArea(z.poly).toFixed(2) + ' كم²' : ''}${!z.branch ? ' — <b style="color:var(--err)">اختار الفرع</b>' : ''}${zCross(z.poly) ? ' — <b style="color:var(--err)">⚠ خطوط متقاطعة</b>' : ''}${warn(z)}</small></div>`).join('')}</div>`}</div>`; }).join('') : '<p class="hint">ارسم زون لكل فرع، أو استورد الزونات من جوجل My Maps.</p>'}
@@ -2289,6 +2292,7 @@ function renderZones(v) {
     $('[data-zn]', r).onchange = e => { z.name = e.target.value.trim() || z.name; again(); };
     $('[data-zb]', r).onchange = e => { z.branch = e.target.value; Z.splice(Z.indexOf(z), 1); Z.push(z); again(); };  // يروح آخر زونات فرعه الجديد
     $('[data-zo]', r).onchange = e => { z.on = e.target.checked; again(); };
+    $('[data-zfee]', r).onchange = e => { z.fee = Math.max(0, Math.min(1000, Math.round(+e.target.value || 0))); again(); };
     $('[data-zt1]', r).onchange = $('[data-zt2]', r).onchange = () => { const a = Math.max(0, Math.round(+$('[data-zt1]', r).value || 0)), b = Math.max(0, Math.round(+$('[data-zt2]', r).value || 0)); z.t1 = a; z.t2 = b && a && b < a ? a : b; again(); };
     $('[data-zs]', r).onchange = e => { z.s = [...new Set(e.target.value.split(/\n|،|,/).map(s => s.trim()).filter(Boolean))].slice(0, 80); again(); };
     $('[data-ze]', r).onclick = () => { if (zEdit === z.id) return done(); zEdit = z.id; zHist = []; zOrig = JSON.stringify(z.poly); renderZones(v); setTimeout(() => { if (zMap && z.poly.length) zMap.fitBounds(z.poly, { padding: [30, 30] }); }, 50); };

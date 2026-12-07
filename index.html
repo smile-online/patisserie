@@ -2649,10 +2649,11 @@
     <div id="cart-items"></div>
     <div class="cart-total"><span>الإجمالي</span><span id="cart-total">0 ج.م.</span></div>
     <div class="cart-disc" id="cart-disc" hidden></div>
+    <div class="cart-disc cart-fee" id="cart-fee" hidden></div>
     <div class="coupon-row" id="coupon-row" hidden><input id="coupon-in" placeholder="عندك كوبون؟ اكتبه هنا" autocomplete="off" dir="auto"><button type="button" id="coupon-btn">تطبيق</button></div>
     <div class="coupon-msg" id="coupon-msg"></div>
     <div class="cart-notes">
-      <div>1- يتم إضافة خدمة التوصيل من خلال متلقي الطلب</div>
+      <div id="note-fee">1- يتم إضافة خدمة التوصيل من خلال متلقي الطلب</div>
       <div>2- في حالة عدم توفر منتج سوف يتم التواصل معك</div>
     </div>
     <div class="cart-form" id="cart-form">
@@ -2893,6 +2894,7 @@
         }).join('');
       }
       document.getElementById('cart-total').textContent=money(total());
+      try{ feeRender(); }catch(e){}
       document.getElementById('send-btn').disabled=!cart.length;
       try{ discRender(); }catch(e){}
     }
@@ -3413,7 +3415,7 @@
           name:v['f-name'], phone:phone, gov:v['f-gov'], city:v['f-city'],
           address:v['f-address']+' — عقار '+v['f-building']+' · دور '+v['f-floor']+' · شقة '+v['f-apt'],
           location:v['f-location'], notes:v['f-notes'], device: deviceInfo()+' · '+locInfo(v['f-location']), branch: nearest ? nearest.b.name.replace(/^فرع\s*/,'') : 'لم يتحدد',
-          deliver:(dlvValue()||{}).txt||'', deliverAt:(dlvValue()||{}).at||'', deliverDay:(dlvValue()||{}).day||'', pay:PAY, discount:discAmt(phone), offer:(function(){ var R=discCalc(phone); return [R.amt?R.offer:''].concat(R.extras).filter(Boolean).join(' · '); })(),
+          deliver:(dlvValue()||{}).txt||'', deliverAt:(dlvValue()||{}).at||'', deliverDay:(dlvValue()||{}).day||'', pay:PAY, discount:discAmt(phone), fee:(function(){ var F=feeNow(phone); return F.known ? F.fee : ''; })(), offer:(function(){ var R=discCalc(phone); return [R.amt?R.offer:''].concat(R.extras).filter(Boolean).join(' · '); })(),
           items: cart.map(function(i){ return {name:i.name, size:i.size||'', flavor:i.flavor||'', qty:i.qty, price:i.price}; })
         }});
         var sent=false;
@@ -3474,7 +3476,7 @@
         if(act.length){
           // لو المكان جوه أكتر من زون (متداخلين): أقرب فرع للعميل — زي صفحة الموظفين
           var hit=null;
-          for(var i=0;i<act.length;i++){ if(inPoly(pos, act[i].poly)){ var b=brByName(act[i].branch); if(b){ var dk=km(pos,b); if(!hit || dk<hit.km) hit={state:'in', via:'zone', zone:act[i].name, b:b, km:dk, t1:+act[i].t1||0, t2:+act[i].t2||0}; } } }
+          for(var i=0;i<act.length;i++){ if(inPoly(pos, act[i].poly)){ var b=brByName(act[i].branch); if(b){ var dk=km(pos,b); if(!hit || dk<hit.km) hit={state:'in', via:'zone', zone:act[i].name, b:b, km:dk, t1:+act[i].t1||0, t2:+act[i].t2||0, fee:+act[i].fee||0}; } } }
           return hit || {state:'out', via:'zone'};
         }
         if(DELIVERY_BRANCHES.some(function(b){ return +b.r>0; })){
@@ -3490,6 +3492,22 @@
         if(a){ var ab=brByName(a); if(ab) return {state:'in', via:'area', b:ab, km:0}; }
       }
       return {state:'', via:''};
+    }
+    // رسوم التوصيل: بتظهر بس لو الزون ليه رسوم مكتوبة — غير كده موظف خدمة العملاء بيحددها زي الأول
+    function feeNow(phone){
+      var Z=ZSTATE||{}, f=(Z.state==='in' && Z.via==='zone') ? (+Z.fee||0) : 0;
+      if(!f) return {known:false, fee:0, free:false};
+      var free=false; try{ free=discCalc(phone==null ? (document.getElementById('f-phone')||{}).value : phone).extras.some(function(x){ return x.indexOf('توصيل مجاني')>-1; }); }catch(e){}
+      return {known:true, fee: free ? 0 : f, base:f, free:free};
+    }
+    function feeRender(){
+      var F=feeNow(), el=document.getElementById('cart-fee'), nt=document.getElementById('note-fee');
+      if(nt) nt.textContent = F.known ? '1- رسوم التوصيل محسوبة حسب منطقتك' : '1- يتم إضافة خدمة التوصيل من خلال متلقي الطلب';
+      if(!el) return;
+      if(!F.known || !cart.length){ el.hidden=true; return; }
+      var disc=0; try{ disc=discCalc((document.getElementById('f-phone')||{}).value).amt; }catch(e){}
+      el.hidden=false;
+      el.innerHTML='<div class="ln"><span>🛵 رسوم التوصيل</span><span>'+(F.free ? '<s>'+money(F.base)+'</s> مجاني' : money(F.fee))+'</span></div><b>الإجمالي شامل التوصيل: '+money(total()-disc+F.fee)+'</b>';
     }
     function etaTxt(Z){ Z=Z||ZSTATE||{}; var a=(+Z.t1>0?+Z.t1:DZ_T1), b=(+Z.t2>0?+Z.t2:DZ_T2); if(b<a) b=a; return a===b ? a+' دقيقة' : a+'–'+b+' دقيقة'; }
     // مناطق ومحافظات مضافة من لوحة التحكم + وقت التوصيل الافتراضي
@@ -3520,12 +3538,15 @@
         html+='<div class="zone-hint">✅ تم تحديد موقعك.</div>';
       }
       html+='<div class="zone-eta">🕒 وقت التوصيل المتوقع: <b>'+etaTxt(Z)+'</b></div>';
+      var F=feeNow();
+      html+= F.known ? '<div class="zone-eta">🛵 رسوم التوصيل: <b>'+(F.free ? 'مجاني 🎉' : money(F.fee))+'</b></div>' : '<div class="zone-eta zone-fee-tbd">🛵 رسوم خدمة التوصيل هتتضاف من موظف خدمة العملاء</div>';
       if(gov){
         var list=DELIVERY_BRANCHES.filter(function(b){ return b.gov===gov; });
         if(list.length) html+='<div class="zone-title">🛵 فروع التوصيل في '+esc(gov)+'</div><div class="zone-list">'+list.map(function(b){ return '<span>'+esc(b.name.replace('فرع ',''))+'</span>'; }).join('')+'</div>';
       }
       html+='<div class="zone-note">⚠️ الفرع هيراجع عنوانك للتأكد إنه داخل نطاق التوصيل (الزون). لو العنوان برّه النطاق هنتواصل معاك قبل تجهيز الطلب.</div>';
       box.innerHTML=html;
+      try{ feeRender(); }catch(e){}
     }
     // ---- مناطق ومدن المحافظتين ----
     var CITIES={
@@ -3686,8 +3707,13 @@
         L.push('      '+(label(i)?label(i)+'  |  ':'')+'العدد '+i.qty+'  |  '+money(i.price*i.qty));
       });
       var DR=discCalc(phone), DA=DR.amt;
-      if(DA) L.push(LINE, 'الإجمالي قبل الخصم: '+money(total()), '🎉 '+DR.label+': −'+money(DA), '*الإجمالي: '+money(total()-DA)+'*', '(من غير خدمة التوصيل)');
-      else L.push(LINE, '*الإجمالي: '+money(total())+'*', '(من غير خدمة التوصيل)');
+      var FE=feeNow(phone);
+      L.push(LINE);
+      if(DA) L.push('الأصناف: '+money(total()), '🎉 '+DR.label+': −'+money(DA));
+      if(FE.known){
+        if(!DA) L.push('الأصناف: '+money(total()));
+        L.push('🛵 التوصيل: '+(FE.free ? 'مجاني (عرض) — بدل '+money(FE.base) : money(FE.fee)), '*الإجمالي: '+money(total()-DA+FE.fee)+'*');
+      } else L.push('*الإجمالي: '+money(total()-DA)+'*', '(من غير خدمة التوصيل — يحددها موظف خدمة العملاء)');
       DR.extras.forEach(function(x){ L.push(x); });
       L.push('', '*ملاحظات:* '+v['f-notes']);
       var waText=L.join('\n');
@@ -3714,7 +3740,7 @@
         .then(function(j){
           clearTimeout(to);
           if(!j || !j.ok) throw new Error((j&&j.error)||'');
-          var done={id:j.id, total:total(), phone:phone};
+          var F0=feeNow(phone), done={id:j.id, total:total(), phone:phone, fee: F0.known ? F0.fee : null};
           sendOrder.cid=null;
           record.id=j.id; record.via='sys'; record.status='جديد'; keepRecord(record);
           cart=[]; save(CART_KEY,cart); setBtnLabel(); render(); closeCart();
@@ -3743,8 +3769,9 @@
     function showOrderDone(d){
       odModal('<div class="od-check">✓</div><h3>تم استلام طلبك</h3>'+
         '<p class="od-id">رقم الطلب <b>#'+esc(d.id)+'</b></p>'+
-        '<p>متلقي الطلبات هيكلمك على <b dir="ltr">'+esc(d.phone)+'</b> لتأكيد الطلب وحساب خدمة التوصيل.</p>'+
+        '<p>متلقي الطلبات هيكلمك على <b dir="ltr">'+esc(d.phone)+'</b> لتأكيد الطلب'+(d.fee==null ? ' وحساب خدمة التوصيل' : '')+'.</p>'+
         '<div class="od-sum"><span>إجمالي الأصناف</span><b>'+money(d.total)+'</b></div>'+
+        (d.fee!=null ? '<div class="od-sum"><span>التوصيل</span><b>'+(d.fee ? money(d.fee) : 'مجاني')+'</b></div>' : '')+
         '<p class="od-small">في حالة عدم توفر منتج سوف يتم التواصل معك.</p>'+
         '<div class="od-acts"><button class="od-btn" data-od-close data-track="'+esc(d.id)+'">📍 تابع طلبك</button><button class="od-btn ghost" data-od-close style="direction:rtl">تمام</button></div>');
       var tb=document.querySelector('#od-bg [data-track]'); if(tb) tb.addEventListener('click', function(){ if(window.SmileTrack) SmileTrack.open(d.id); });
