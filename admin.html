@@ -389,6 +389,10 @@ div.theme-card{ cursor:pointer; }
 .z-csug{ flex-basis:100%; font-size:12.5px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px 8px; } .z-csug:empty{ display:none; }
 .z-csug span{ background:#f4efe3; border-radius:999px; padding:1px 8px; } .z-csug small{ color:#9aa; } .z-csug .bad{ color:#a3271b; }
 .z-cadd{ flex-wrap:wrap; }
+.z-asec{ font-size:13px; font-weight:800; color:var(--teal); margin:10px 2px 6px; } .z-asec small{ background:#eef2f1; border-radius:20px; padding:0 8px; margin-inline-start:4px; }
+.z-asec-out{ color:#b3261e; } .z-asec-none{ color:#777; }
+.z-drag{ cursor:grab; color:#9aa7a4; font-size:15px; padding:0 2px; user-select:none; } .z-drag:active{ cursor:grabbing; }
+.z-areas label.z-dragging{ opacity:.45; outline:2px dashed var(--gold,#c9a24b); }
 .z-cren{ border:0; background:none; cursor:pointer; font-size:12px; padding:0 2px; opacity:.55; } .z-cren:hover{ opacity:1; }
 .z-cdel{ border:0; background:none; color:#b3261e; cursor:pointer; font-weight:900; padding:0 3px; }
 .z-areas label.z-flash{ animation:zfl 1.8s ease 2; } @keyframes zfl{ 0%,100%{ box-shadow:none; } 50%{ box-shadow:0 0 0 4px rgba(201,162,75,.55); } }
@@ -2172,7 +2176,9 @@ function cleanDz(x) {
   const rename = {}, rs = x.rename && typeof x.rename === 'object' && !Array.isArray(x.rename) ? x.rename : {};
   Object.keys(rs).slice(0, 30).forEach(g => { const m = rs[g]; if (!m || typeof m !== 'object') return; const o = {};
     Object.keys(m).slice(0, 300).forEach(a => { const b = cleanTxt(m[a], 60).replace(/\|/g, ''); if (a && b && b !== a) o[a] = b; }); if (Object.keys(o).length) rename[g] = o; });
-  return { t1, t2, cities, groups, rename };
+  const order = {}, os = x.order && typeof x.order === 'object' && !Array.isArray(x.order) ? x.order : {};
+  Object.keys(os).slice(0, 30).forEach(g => { if (Array.isArray(os[g])) { const l = [...new Set(os[g].map(c => cleanTxt(c, 60)).filter(Boolean))].slice(0, 400); if (l.length) order[g] = l; } });
+  return { t1, t2, cities, groups, rename, order };
 }
 // أقل مسافة (كم) بين حدود زونين — لاكتشاف الفراغ بين زونين جيران
 function zGapKm(a, b) {
@@ -2253,10 +2259,16 @@ function renderZones(v) {
     ${(() => { const seen = {}, dup = []; govs.forEach(g => [...new Set([...baseOf(g), ...(DZ.cities[g] || [])])].forEach(c => { const k = nCity(c); if (seen[k]) dup.push(`«${esc(c)}» (${esc(g)}) = «${esc(seen[k].c)}» (${esc(seen[k].g)})`); else seen[k] = { c, g }; }));
       return dup.length ? `<div class="z-dupwarn">⚠ فيه مناطق متكررة بأسماء شبه بعض — امسح واحدة من كل اتنين:<br>${dup.join('<br>')}</div>` : ''; })()}
     ${govs.length ? govs.map(g => { const base = baseOf(g), add = DZ.cities[g] || [], custom = !siteCities[g];
-      const all = [...new Set([...base, ...add])].sort((a, b) => a.localeCompare(b, 'ar'));
+      const all = [...new Set([...base, ...add])];
+      const ord = DZ.order[g] || [], oi = c => { const n = ord.indexOf(c); return n < 0 ? 1e6 : n; }, bi = c => { const n = B.findIndex(b => b.name === AR[g + '|' + c]); return n < 0 ? 999 : n; };
+      const grp = c => { const val = AR[g + '|' + c] || ''; return val === '-' ? 'out' : val ? 'in' : 'none'; };
+      const card = c => { const k = g + '|' + c, val = AR[k] || '', mine = !base.includes(c);
+        return `<label class="${val === '-' ? 'out' : val ? 'in' : ''}${zNewCity === k ? ' z-flash' : ''}" data-ck="${esc(k)}"><b class="z-drag" title="اسحب عشان ترتّب">⠿</b><span>${esc(c)} <button type="button" class="z-cren" data-cren="${esc(k)}" title="تعديل الاسم">✏️</button>${mine ? ' <small class="z-new">جديدة</small>' : ''}</span><select class="field" data-area="${esc(k)}"><option value="">—</option><option value="-" ${val === '-' ? 'selected' : ''}>🚫 برّه التوصيل</option>${B.map(b => `<option ${b.name === val ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select>${mine ? `<button type="button" class="z-cx" data-cdel="${esc(k)}" title="مسح المنطقة">✕</button>` : ''}</label>`; };
+      const sec = (id, title) => { const L = all.filter(c => grp(c) === id).sort((a, b) => (oi(a) - oi(b)) || (id === 'in' ? bi(a) - bi(b) : 0) || a.localeCompare(b, 'ar'));
+        return L.length ? `<div class="z-asec z-asec-${id}">${title} <small>${L.length}</small></div><div class="z-areas" data-zg="${esc(g)}">${L.map(card).join('')}</div>` : ''; };
       return `<h3 class="off-h z-govh">${esc(g)}${custom ? ` <small class="z-new">محافظة مضافة</small> <button class="btn ghost sm" data-gdel="${esc(g)}">🗑 مسح المحافظة</button>` : ''}</h3>
-      <div class="z-areas">${all.map(c => { const k = g + '|' + c, val = AR[k] || '', mine = !base.includes(c);
-        return `<label class="${val === '-' ? 'out' : val ? 'in' : ''}${zNewCity === k ? ' z-flash' : ''}" data-ck="${esc(k)}"><span>${esc(c)} <button type="button" class="z-cren" data-cren="${esc(k)}" title="تعديل الاسم">✏️</button>${mine ? ' <small class="z-new">جديدة</small> <button type="button" class="z-cdel" data-cdel="' + esc(k) + '" title="مسح المنطقة">✕</button>' : ''}</span><select class="field" data-area="${esc(k)}"><option value="">—</option><option value="-" ${val === '-' ? 'selected' : ''}>🚫 برّه التوصيل</option>${B.map(b => `<option ${b.name === val ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select>${mine ? `<button type="button" class="z-cx" data-cdel="${esc(k)}" title="مسح المنطقة">✕</button>` : ''}</label>`; }).join('')}
+      ${sec('in', '✅ داخل التوصيل')}${sec('none', '⚪ مش متحدد')}${sec('out', '🚫 برّه التوصيل')}
+      <div class="z-areas">
         <div class="z-cadd"><input class="field" data-caddq="${esc(g)}" placeholder="+ منطقة جديدة في ${esc(g)}" autocomplete="off"><button class="btn ghost sm" data-cadd="${esc(g)}">إضافة</button><div class="z-csug" data-csug="${esc(g)}"></div></div></div>`; }).join('') : '<p class="hint">بنحمّل المناطق من الموقع...</p>'}
     <div class="z-cadd z-govadd"><input class="field" id="zGovQ" placeholder="اسم محافظة جديدة (مثلاً: القليوبية)"><button class="btn gold sm" id="zGovAdd">+ إضافة محافظة</button></div>
   </section>`;
@@ -2312,7 +2324,23 @@ function renderZones(v) {
   $('#zGAdd', v).onclick = () => { DZ.groups.push({ name: 'مجموعة ' + (DZ.groups.length + 1), branches: [] }); zOpen.add('grp'); again(); };
   $$('details[data-op]', v).forEach(d => d.ontoggle = () => { if (d.open) zOpen.add(d.dataset.op); else zOpen.delete(d.dataset.op); });
   $$('[data-r]', v).forEach(i => i.onchange = () => { const b = draft.branches.find(x => x.name === i.dataset.r); if (b) { b.r = Math.max(0, Math.min(50, +i.value || 0)); up(); } });
-  $$('[data-area]', v).forEach(sel => sel.onchange = () => { const k = sel.dataset.area; if (sel.value) AR[k] = sel.value; else delete AR[k]; sel.parentElement.className = sel.value === '-' ? 'out' : sel.value ? 'in' : ''; up(); });
+  const unOrd = (g, c) => { if (DZ.order[g]) { DZ.order[g] = DZ.order[g].filter(x => x !== c); if (!DZ.order[g].length) delete DZ.order[g]; } };
+  $$('[data-area]', v).forEach(sel => sel.onchange = () => { const k = sel.dataset.area, [g, c] = k.split('|'), was = AR[k] || '';
+    if (sel.value) AR[k] = sel.value; else delete AR[k];
+    const G = x => x === '-' ? 'out' : x ? 'in' : 'none';
+    if (G(was) !== G(sel.value) || G(sel.value) === 'in') { unOrd(g, c); zNewCity = k; again(); } else up(); });
+  // سحب الكروت لترتيبها (جوه نفس المجموعة بس)
+  let zDrag = null;
+  $$('.z-areas[data-zg] > label', v).forEach(l => {
+    const h = $('.z-drag', l);
+    h.onmousedown = () => { l.draggable = true; }; l.onmouseup = () => { l.draggable = false; };
+    l.ondragstart = e => { zDrag = l; l.classList.add('z-dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', l.dataset.ck); } catch (x) {} };
+    l.ondragover = e => { if (!zDrag || zDrag === l || zDrag.parentElement !== l.parentElement) return; e.preventDefault();
+      const kids = [...l.parentElement.children]; l.parentElement.insertBefore(zDrag, kids.indexOf(zDrag) < kids.indexOf(l) ? l.nextSibling : l); };
+    l.ondragend = () => { l.draggable = false; l.classList.remove('z-dragging'); if (zDrag !== l) return; zDrag = null;
+      const g = l.parentElement.dataset.zg, now = [...v.querySelectorAll('.z-areas[data-zg]')].filter(x => x.dataset.zg === g).flatMap(x => [...x.children].map(c => c.dataset.ck.split('|').slice(1).join('|')));
+      if (JSON.stringify(now) !== JSON.stringify(DZ.order[g] || [])) { DZ.order[g] = now; up(); } };
+  });
   // كل المناطق في كل المحافظات — علشان نمنع التكرار حتى لو مكتوبة بشكل مختلف (الوراق/وراق، ارض/أرض، امبابه/إمبابة)
   const allCities = () => { const out = []; govs.forEach(g => [...new Set([...baseOf(g), ...(DZ.cities[g] || [])])].forEach(c => out.push({ c, g }))); return out; };
   const addCity = g => { const q = v.querySelector(`[data-caddq="${CSS.escape(g)}"]`), c = cleanTxt(q && q.value, 60).replace(/\|/g, ''); if (!c) return;
@@ -2337,6 +2365,7 @@ function renderZones(v) {
       else { const R = DZ.rename[g] = DZ.rename[g] || {}, orig = (siteCities[g] || []).find(o => (R[o] || o) === c); if (orig == null) return closeModal();
         if (n === orig) delete R[orig]; else R[orig] = n; if (!Object.keys(R).length) delete DZ.rename[g]; }
       if (AR[k] != null) { AR[g + '|' + n] = AR[k]; delete AR[k]; }
+      if (DZ.order[g]) DZ.order[g] = DZ.order[g].map(x => x === c ? n : x);
       closeModal(); zNewCity = g + '|' + n; toast(`✓ «${c}» بقت «${n}»`, 'ok'); again(); };
     m.querySelector('[data-ok]').onclick = ok; m.querySelector('[data-no]').onclick = closeModal;
     q.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); ok(); } }; });
@@ -2344,9 +2373,9 @@ function renderZones(v) {
   $$('[data-cadd]', v).forEach(b => b.onclick = () => addCity(b.dataset.cadd));
   $$('[data-caddq]', v).forEach(i => i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addCity(i.dataset.caddq); } });
   $$('[data-cdel]', v).forEach(b => b.onclick = async e => { e.preventDefault(); const [g, c] = b.dataset.cdel.split('|'); if (!await confirmBox('مسح منطقة', `هتمسح «${c}» من ${g}؟`)) return;
-    DZ.cities[g] = (DZ.cities[g] || []).filter(x => x !== c); delete AR[g + '|' + c]; again(); });
+    DZ.cities[g] = (DZ.cities[g] || []).filter(x => x !== c); delete AR[g + '|' + c]; unOrd(g, c); again(); });
   $$('[data-gdel]', v).forEach(b => b.onclick = async () => { const g = b.dataset.gdel; if (!await confirmBox('مسح محافظة', `هتمسح محافظة «${g}» وكل مناطقها؟`)) return;
-    delete DZ.cities[g]; Object.keys(AR).forEach(k => { if (k.split('|')[0] === g) delete AR[k]; }); again(); });
+    delete DZ.cities[g]; delete DZ.order[g]; Object.keys(AR).forEach(k => { if (k.split('|')[0] === g) delete AR[k]; }); again(); });
   const addGov = () => { const g = cleanTxt($('#zGovQ', v).value, 30).replace(/\|/g, ''); if (!g) return; if (govs.some(x => nA(x) === nA(g))) return toast('المحافظة دي موجودة بالفعل', 'err');
     DZ.cities[g] = []; toast(`✓ اتضافت محافظة «${g}» — ضيف مناطقها تحت`, 'ok'); again(); };
   $('#zGovAdd', v).onclick = addGov; $('#zGovQ', v).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addGov(); } };
