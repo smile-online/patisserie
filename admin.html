@@ -389,6 +389,7 @@ div.theme-card{ cursor:pointer; }
 .z-csug{ flex-basis:100%; font-size:12.5px; color:var(--muted); display:flex; flex-wrap:wrap; gap:4px 8px; } .z-csug:empty{ display:none; }
 .z-csug span{ background:#f4efe3; border-radius:999px; padding:1px 8px; } .z-csug small{ color:#9aa; } .z-csug .bad{ color:#a3271b; }
 .z-cadd{ flex-wrap:wrap; }
+.z-cren{ border:0; background:none; cursor:pointer; font-size:12px; padding:0 2px; opacity:.55; } .z-cren:hover{ opacity:1; }
 .z-cdel{ border:0; background:none; color:#b3261e; cursor:pointer; font-weight:900; padding:0 3px; }
 .z-areas label.z-flash{ animation:zfl 1.8s ease 2; } @keyframes zfl{ 0%,100%{ box-shadow:none; } 50%{ box-shadow:0 0 0 4px rgba(201,162,75,.55); } }
 .z-row{ display:flex; flex-direction:column; gap:7px; border:1px solid var(--line); border-radius:14px; padding:10px; background:#fff; }
@@ -2168,7 +2169,10 @@ function cleanDz(x) {
     cities[gg] = [...new Set((Array.isArray(src[g]) ? src[g] : []).map(c => cleanTxt(c, 60).replace(/\|/g, '')).filter(Boolean))].slice(0, 300); });
   const groups = (Array.isArray(x.groups) ? x.groups : ZGROUPS_DEF).slice(0, 12).map(g => ({ name: cleanTxt(g && g.name, 40) || 'مجموعة',
     branches: [...new Set((g && Array.isArray(g.branches) ? g.branches : []).map(b => cleanTxt(String(b).replace(/^\s*فرع\s*/, ''), 40)).filter(Boolean))].slice(0, 40) }));
-  return { t1, t2, cities, groups };
+  const rename = {}, rs = x.rename && typeof x.rename === 'object' && !Array.isArray(x.rename) ? x.rename : {};
+  Object.keys(rs).slice(0, 30).forEach(g => { const m = rs[g]; if (!m || typeof m !== 'object') return; const o = {};
+    Object.keys(m).slice(0, 300).forEach(a => { const b = cleanTxt(m[a], 60).replace(/\|/g, ''); if (a && b && b !== a) o[a] = b; }); if (Object.keys(o).length) rename[g] = o; });
+  return { t1, t2, cities, groups, rename };
 }
 // أقل مسافة (كم) بين حدود زونين — لاكتشاف الفراغ بين زونين جيران
 function zGapKm(a, b) {
@@ -2199,6 +2203,7 @@ function renderZones(v) {
   const col = name => ZCOLORS[Math.max(0, B.findIndex(b => b.name === name)) % ZCOLORS.length];
   const brOpts = sel => `<option value="">اختار الفرع</option>` + B.map(b => `<option ${b.name === sel ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
   const govs = [...new Set([...Object.keys(siteCities), ...Object.keys(DZ.cities)])];
+  const baseOf = g => (siteCities[g] || []).map(c => ((DZ.rename[g] || {})[c]) || c); // المناطق الأصلية بعد تعديل الأسماء
   const shown = z => !zFilter || (zFilter[0] === 'b' ? z.branch === zFilter.slice(2) : ((DZ.groups[+zFilter.slice(2)] || {}).branches || []).includes(z.branch));
   const shownB = b => !zFilter || (zFilter[0] === 'b' ? b.name === zFilter.slice(2) : ((DZ.groups[+zFilter.slice(2)] || {}).branches || []).includes(b.name));
   const live = Z.filter(z => z.on && z.poly.length > 2);
@@ -2245,13 +2250,13 @@ function renderZones(v) {
     <div class="z-rad">${B.map(b => `<label><span class="z-dot" style="background:${col(b.name)}"></span><span>${esc(b.name)}</span><input class="field" type="number" min="0" max="50" step="0.5" data-r="${esc(b.name)}" value="${b.r || 0}"><i>كم</i></label>`).join('')}</div>
   </section>
   <section class="panel"><h2>🏘️ المناطق بالاسم <small>للعميل اللي ماحددش موقعه — «—» = مش متحدد (الطلب يتبعت عادي من غير فرع). المناطق اللي بتضيفها بتظهر للعميل في اختيار العنوان.</small></h2>
-    ${(() => { const seen = {}, dup = []; govs.forEach(g => [...new Set([...(siteCities[g] || []), ...(DZ.cities[g] || [])])].forEach(c => { const k = nCity(c); if (seen[k]) dup.push(`«${esc(c)}» (${esc(g)}) = «${esc(seen[k].c)}» (${esc(seen[k].g)})`); else seen[k] = { c, g }; }));
+    ${(() => { const seen = {}, dup = []; govs.forEach(g => [...new Set([...baseOf(g), ...(DZ.cities[g] || [])])].forEach(c => { const k = nCity(c); if (seen[k]) dup.push(`«${esc(c)}» (${esc(g)}) = «${esc(seen[k].c)}» (${esc(seen[k].g)})`); else seen[k] = { c, g }; }));
       return dup.length ? `<div class="z-dupwarn">⚠ فيه مناطق متكررة بأسماء شبه بعض — امسح واحدة من كل اتنين:<br>${dup.join('<br>')}</div>` : ''; })()}
-    ${govs.length ? govs.map(g => { const base = siteCities[g] || [], add = DZ.cities[g] || [], custom = !siteCities[g];
+    ${govs.length ? govs.map(g => { const base = baseOf(g), add = DZ.cities[g] || [], custom = !siteCities[g];
       const all = [...new Set([...base, ...add])].sort((a, b) => a.localeCompare(b, 'ar'));
       return `<h3 class="off-h z-govh">${esc(g)}${custom ? ` <small class="z-new">محافظة مضافة</small> <button class="btn ghost sm" data-gdel="${esc(g)}">🗑 مسح المحافظة</button>` : ''}</h3>
       <div class="z-areas">${all.map(c => { const k = g + '|' + c, val = AR[k] || '', mine = !base.includes(c);
-        return `<label class="${val === '-' ? 'out' : val ? 'in' : ''}${zNewCity === k ? ' z-flash' : ''}" data-ck="${esc(k)}"><span>${esc(c)}${mine ? ' <small class="z-new">جديدة</small> <button type="button" class="z-cdel" data-cdel="' + esc(k) + '" title="مسح المنطقة">✕</button>' : ''}</span><select class="field" data-area="${esc(k)}"><option value="">—</option><option value="-" ${val === '-' ? 'selected' : ''}>🚫 برّه التوصيل</option>${B.map(b => `<option ${b.name === val ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select>${mine ? `<button type="button" class="z-cx" data-cdel="${esc(k)}" title="مسح المنطقة">✕</button>` : ''}</label>`; }).join('')}
+        return `<label class="${val === '-' ? 'out' : val ? 'in' : ''}${zNewCity === k ? ' z-flash' : ''}" data-ck="${esc(k)}"><span>${esc(c)} <button type="button" class="z-cren" data-cren="${esc(k)}" title="تعديل الاسم">✏️</button>${mine ? ' <small class="z-new">جديدة</small> <button type="button" class="z-cdel" data-cdel="' + esc(k) + '" title="مسح المنطقة">✕</button>' : ''}</span><select class="field" data-area="${esc(k)}"><option value="">—</option><option value="-" ${val === '-' ? 'selected' : ''}>🚫 برّه التوصيل</option>${B.map(b => `<option ${b.name === val ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select>${mine ? `<button type="button" class="z-cx" data-cdel="${esc(k)}" title="مسح المنطقة">✕</button>` : ''}</label>`; }).join('')}
         <div class="z-cadd"><input class="field" data-caddq="${esc(g)}" placeholder="+ منطقة جديدة في ${esc(g)}" autocomplete="off"><button class="btn ghost sm" data-cadd="${esc(g)}">إضافة</button><div class="z-csug" data-csug="${esc(g)}"></div></div></div>`; }).join('') : '<p class="hint">بنحمّل المناطق من الموقع...</p>'}
     <div class="z-cadd z-govadd"><input class="field" id="zGovQ" placeholder="اسم محافظة جديدة (مثلاً: القليوبية)"><button class="btn gold sm" id="zGovAdd">+ إضافة محافظة</button></div>
   </section>`;
@@ -2309,7 +2314,7 @@ function renderZones(v) {
   $$('[data-r]', v).forEach(i => i.onchange = () => { const b = draft.branches.find(x => x.name === i.dataset.r); if (b) { b.r = Math.max(0, Math.min(50, +i.value || 0)); up(); } });
   $$('[data-area]', v).forEach(sel => sel.onchange = () => { const k = sel.dataset.area; if (sel.value) AR[k] = sel.value; else delete AR[k]; sel.parentElement.className = sel.value === '-' ? 'out' : sel.value ? 'in' : ''; up(); });
   // كل المناطق في كل المحافظات — علشان نمنع التكرار حتى لو مكتوبة بشكل مختلف (الوراق/وراق، ارض/أرض، امبابه/إمبابة)
-  const allCities = () => { const out = []; govs.forEach(g => [...new Set([...(siteCities[g] || []), ...(DZ.cities[g] || [])])].forEach(c => out.push({ c, g }))); return out; };
+  const allCities = () => { const out = []; govs.forEach(g => [...new Set([...baseOf(g), ...(DZ.cities[g] || [])])].forEach(c => out.push({ c, g }))); return out; };
   const addCity = g => { const q = v.querySelector(`[data-caddq="${CSS.escape(g)}"]`), c = cleanTxt(q && q.value, 60).replace(/\|/g, ''); if (!c) return;
     const hit = allCities().find(x => nCity(x.c) === nCity(c));
     if (hit) { toast(`⚠ المنطقة دي موجودة بالفعل باسم «${hit.c}» في ${hit.g} — مااتضافتش`, 'err'); zNewCity = hit.g + '|' + hit.c; renderZones(v); return; }
@@ -2320,6 +2325,21 @@ function renderZones(v) {
     const same = sim.find(x => nCity(x.c) === t);
     box.innerHTML = sim.length ? (same ? `<b class="bad">⚠ موجودة بالفعل: «${esc(same.c)}» (${esc(same.g)})</b>` : 'شبهها: ') + sim.filter(x => x !== same).map(x => `<span>${esc(x.c)} <small>${esc(x.g)}</small></span>`).join('') : ''; });
   $$('[data-cdel]', v).forEach(b => b.onclick = e => { e.preventDefault(); const [g, c] = b.dataset.cdel.split('|'); DZ.cities[g] = (DZ.cities[g] || []).filter(x => x !== c); delete AR[g + '|' + c]; again(); });
+  $$('[data-cren]', v).forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); const k = b.dataset.cren, [g, c] = k.split('|');
+    const m = modal(`<div class="modal-h"><h3>✏️ تعديل اسم المنطقة</h3></div><div class="modal-b"><p style="margin:0 0 8px">${esc(g)} — الاسم الحالي: <b>${esc(c)}</b></p><input class="field" id="crenQ" value="${esc(c)}" autocomplete="off" style="width:100%"><p class="hint" id="crenW" style="color:var(--err)"></p></div>
+      <div class="modal-f"><button class="btn gold" data-ok>حفظ الاسم</button><button class="btn ghost" data-no>إلغاء</button></div>`);
+    const q = m.querySelector('#crenQ'), w = m.querySelector('#crenW'); setTimeout(() => { q.focus(); q.select(); }, 30);
+    const ok = () => { const n = cleanTxt(q.value, 60).replace(/\|/g, ''); if (!n) return void (w.textContent = 'اكتب الاسم');
+      if (n === c) return closeModal();
+      const hit = allCities().find(x => !(x.g === g && x.c === c) && nCity(x.c) === nCity(n));
+      if (hit) return void (w.textContent = `⚠ فيه منطقة بالاسم ده بالفعل: «${hit.c}» (${hit.g})`);
+      if ((DZ.cities[g] || []).includes(c)) DZ.cities[g] = DZ.cities[g].map(x => x === c ? n : x);
+      else { const R = DZ.rename[g] = DZ.rename[g] || {}, orig = (siteCities[g] || []).find(o => (R[o] || o) === c); if (orig == null) return closeModal();
+        if (n === orig) delete R[orig]; else R[orig] = n; if (!Object.keys(R).length) delete DZ.rename[g]; }
+      if (AR[k] != null) { AR[g + '|' + n] = AR[k]; delete AR[k]; }
+      closeModal(); zNewCity = g + '|' + n; toast(`✓ «${c}» بقت «${n}»`, 'ok'); again(); };
+    m.querySelector('[data-ok]').onclick = ok; m.querySelector('[data-no]').onclick = closeModal;
+    q.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); ok(); } }; });
   if (zNewCity) { const el = v.querySelector(`[data-ck="${CSS.escape(zNewCity)}"]`); if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); zNewCity = ''; }
   $$('[data-cadd]', v).forEach(b => b.onclick = () => addCity(b.dataset.cadd));
   $$('[data-caddq]', v).forEach(i => i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addCity(i.dataset.caddq); } });
@@ -2569,7 +2589,7 @@ function cleanDelivery(x) {
   const D = dlvDefault(); x = (x && typeof x === 'object') ? x : {};
   const tm = t => /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(t || '')) ? String(t).padStart(5, '0') : null;
   const num = (v, lo, hi, def) => { const n = Math.round(Number(v)); return isFinite(n) && n >= lo && n <= hi ? n : def; };
-  const out = { start: tm(x.start) || D.start, last: tm(x.last) || D.last, lead: num(x.lead, 10, 240, D.lead), days: num(x.days, 1, 30, D.days), step: [15, 30, 60].includes(+x.step) ? +x.step : D.step, sched: ['on', 'today', 'off'].includes(x.sched) ? x.sched : 'on' };
+  const out = { start: tm(x.start) || D.start, last: tm(x.last) || D.last, lead: num(x.lead, 10, 240, D.lead), days: num(x.days, 1, 30, D.days), step: [15, 30, 60].includes(+x.step) ? +x.step : D.step, sched: ['on', 'today', 'off'].includes(x.sched) ? x.sched : 'on', zblock: x.zblock === true };
   out.closed = [...new Set((Array.isArray(x.closed) ? x.closed : []).filter(d => /^\d{4}-\d\d-\d\d$/.test(d)))].sort().slice(0, 60);
   const pay = (Array.isArray(x.pay) ? x.pay : D.pay).slice(0, 10).map((p, i) => ({ id: cleanTxt(p.id, 30) || ('p' + i), name: cleanTxt(p.name, 40), note: cleanTxt(p.note, 160), on: p.on !== false })).filter(p => p.name);
   out.pay = pay.length ? pay : D.pay;
@@ -2646,6 +2666,7 @@ function renderDelivery(v) {
       <label>الطلب بيوصل في (دقيقة)<input class="field" type="number" min="10" max="240" step="5" id="dLead" value="${D.lead}"></label>
       <label>الحجز بميعاد («📅 ميعاد محدد»)<select class="field" id="dSched"><option value="on" ${D.sched !== 'today' && D.sched !== 'off' ? 'selected' : ''}>شغال — النهارده والأيام الجاية</option><option value="today" ${D.sched === 'today' ? 'selected' : ''}>النهارده بس (ساعة معيّنة)</option><option value="off" ${D.sched === 'off' ? 'selected' : ''}>موقوف — «في أقرب وقت» بس</option></select></label>
       ${D.sched === 'off' || D.sched === 'today' ? '' : `<label>العميل يحجز ميعاد لحد (يوم قدام)<input class="field" type="number" min="1" max="30" id="dDays" value="${D.days}"></label>`}
+      <label>منع الطلب برّه الزون<select class="field" id="dZblock"><option value="0" ${D.zblock ? '' : 'selected'}>مقفول — محدش يترفض</option><option value="1" ${D.zblock ? 'selected' : ''}>شغال — برّه الزون يترفض</option></select></label>
       <label>المواعيد اللي يختار منها<select class="field" id="dStep">${[15, 30, 60].map(n => `<option value="${n}" ${D.step === n ? 'selected' : ''}>كل ${n === 60 ? 'ساعة' : n + ' دقيقة'}</option>`).join('')}</select></label>
     </div>
     <p class="hint" id="dSum">العميل يطلب «في أقرب وقت» من ${f12(D.start)} لحد ${f12(D.last)}، ويختار «ميعاد محدد» من ${f12(addMin(D.start, D.lead))} لحد ${f12(addMin(D.last, D.lead))}. برّه المواعيد دي العميل يقدر يبعت والطلب يطلع أول ما التوصيل يبدأ.</p>
@@ -2679,6 +2700,7 @@ function renderDelivery(v) {
   $('#dLast', v).onchange = e => { if (e.target.value) { D.last = e.target.value; up(); renderDelivery(v); } };
   num('dLead', 'lead'); if ($('#dDays', v)) num('dDays', 'days');
   $('#dSched', v).onchange = e => { D.sched = e.target.value; up(); renderDelivery(v); };
+  $('#dZblock', v).onchange = e => { D.zblock = e.target.value === '1'; up(); };
   $('#dStep', v).onchange = e => { D.step = +e.target.value; up(); renderDelivery(v); };
   $('#dClosedAdd', v).onclick = () => { const d = $('#dClosedIn', v).value; if (!d) return toast('اختار التاريخ الأول', 'err'); if (!D.closed.includes(d)) D.closed.push(d); D.closed.sort(); up(); renderDelivery(v); };
   $$('[data-unclose]', v).forEach(b => b.onclick = () => { D.closed = D.closed.filter(x => x !== b.dataset.unclose); up(); renderDelivery(v); });

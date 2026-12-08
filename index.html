@@ -3414,7 +3414,7 @@
           cid:logOrder.cid, website:(document.getElementById('f-website')||{}).value||'',
           name:v['f-name'], phone:phone, gov:v['f-gov'], city:v['f-city'],
           address:v['f-address']+' — عقار '+v['f-building']+' · دور '+v['f-floor']+' · شقة '+v['f-apt'],
-          location:v['f-location'], notes:v['f-notes'], device: deviceInfo()+' · '+locInfo(v['f-location']), branch: nearest ? nearest.b.name.replace(/^فرع\s*/,'') : 'لم يتحدد',
+          location:v['f-location'], notes:v['f-notes'], device: deviceInfo()+' · '+locInfo(v['f-location'])+(ZSTATE.warn?' · ⚠️ '+ZSTATE.warn:''), branch: nearest ? nearest.b.name.replace(/^فرع\s*/,'') : 'لم يتحدد',
           deliver:(dlvValue()||{}).txt||'', deliverAt:(dlvValue()||{}).at||'', deliverDay:(dlvValue()||{}).day||'', pay:PAY, discount:discAmt(phone), fee:(function(){ var F=feeNow(phone); return F.known ? F.fee : ''; })(), offer:(function(){ var R=discCalc(phone); return [R.amt?R.offer:''].concat(R.extras).filter(Boolean).join(' · '); })(),
           items: cart.map(function(i){ return {name:i.name, size:i.size||'', flavor:i.flavor||'', qty:i.qty, price:i.price}; })
         }});
@@ -3467,7 +3467,8 @@
       return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
     }
     // ---- نطاق التوصيل: الزون المرسومة ← المسافة من كل فرع ← المنطقة بالاسم ----
-    var ZONES=[], AREAS={}, ZSTATE={state:'', via:'', zone:''};
+    var ZONES=[], AREAS={}, ZSTATE={state:'', via:'', zone:''}, ZBLOCK=false; // ZBLOCK: منع الطلب برّه الزون (من لوحة التحكم) — مقفول = محدش يترفض
+    function nearestAll(pos){ var nb=null; DELIVERY_BRANCHES.forEach(function(b){ var d=km(pos,b); if(!nb || d<nb.km) nb={b:b, km:d}; }); return nb; }
     function inPoly(pt, poly){ var x=pt.lng, y=pt.lat, ins=false; for(var i=0, j=poly.length-1; i<poly.length; j=i++){ var xi=poly[i][1], yi=poly[i][0], xj=poly[j][1], yj=poly[j][0]; if(((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/((yj-yi)||1e-12)+xi)) ins=!ins; } return ins; }
     function brByName(n){ var w=normBranch(n); return DELIVERY_BRANCHES.filter(function(b){ return normBranch(b.name)===w; })[0]||null; }
     function zoneCheck(pos, gov, city){
@@ -3477,18 +3478,22 @@
           // لو المكان جوه أكتر من زون (متداخلين): أقرب فرع للعميل — زي صفحة الموظفين
           var hit=null;
           for(var i=0;i<act.length;i++){ if(inPoly(pos, act[i].poly)){ var b=brByName(act[i].branch); if(b){ var dk=km(pos,b); if(!hit || dk<hit.km) hit={state:'in', via:'zone', zone:act[i].name, b:b, km:dk, t1:+act[i].t1||0, t2:+act[i].t2||0, fee:+act[i].fee||0}; } } }
-          return hit || {state:'out', via:'zone'};
+          if(hit) return hit;
+          if(ZBLOCK) return {state:'out', via:'zone'};
+          var nz=nearestAll(pos); return nz ? {state:'in', via:'nearest', b:nz.b, km:nz.km, warn:'برّه الزونات المرسومة'} : {state:'', via:'', warn:'برّه الزونات المرسومة'};
         }
         if(DELIVERY_BRANCHES.some(function(b){ return +b.r>0; })){
           var best=null; DELIVERY_BRANCHES.forEach(function(b){ var d=km(pos,b); if((+b.r>0 ? d<=+b.r : true) && (!best || d<best.km)) best={b:b, km:d}; });
-          return best ? {state:'in', via:'radius', b:best.b, km:best.km} : {state:'out', via:'radius'};
+          if(best) return {state:'in', via:'radius', b:best.b, km:best.km};
+          if(ZBLOCK) return {state:'out', via:'radius'};
+          var nr=nearestAll(pos); return nr ? {state:'in', via:'nearest', b:nr.b, km:nr.km, warn:'برّه نطاق الفروع'} : {state:'', via:''};
         }
         var nb=null; DELIVERY_BRANCHES.forEach(function(b){ var d=km(pos,b); if(!nb || d<nb.km) nb={b:b, km:d}; });
         return {state:'in', via:'nearest', b:nb.b, km:nb.km};
       }
       if(gov && city && city!==OTHER){
         var a=AREAS[gov+'|'+city];
-        if(a==='-') return {state:'out', via:'area'};
+        if(a==='-') return ZBLOCK ? {state:'out', via:'area'} : {state:'', via:'', warn:'المنطقة متعلّمة برّه التوصيل'};
         if(a){ var ab=brByName(a); if(ab) return {state:'in', via:'area', b:ab, km:0}; }
       }
       return {state:'', via:''};
@@ -3515,6 +3520,8 @@
       dz=(dz && typeof dz==='object') ? dz : {};
       DZ_T1=(+dz.t1>0 && +dz.t1<1000) ? Math.round(+dz.t1) : 45; DZ_T2=(+dz.t2>0 && +dz.t2<1000) ? Math.max(DZ_T1, Math.round(+dz.t2)) : Math.max(DZ_T1, 60);
       var C=JSON.parse(JSON.stringify(CITIES_BASE)), add=(dz.cities && typeof dz.cities==='object') ? dz.cities : {};
+      var rn=(dz.rename && typeof dz.rename==='object') ? dz.rename : {}; // أسماء مناطق متعدّلة من لوحة التحكم
+      Object.keys(rn).forEach(function(g){ if(!C[g] || !rn[g] || typeof rn[g]!=='object') return; C[g]=C[g].map(function(c){ var n=rn[g][c]; return (typeof n==='string' && n.trim()) ? n.trim() : c; }); });
       Object.keys(add).forEach(function(g){ if(!Array.isArray(add[g]) || !String(g).trim()) return; C[g]=C[g]||[]; add[g].forEach(function(c){ if(typeof c==='string' && c.trim() && C[g].indexOf(c)<0) C[g].push(c); }); });
       Object.keys(CITIES).forEach(function(k){ delete CITIES[k]; }); Object.keys(C).forEach(function(k){ CITIES[k]=C[k]; });
       var saved=load(FORM_KEY)||{}, gs=document.getElementById('f-gov'), cs=document.getElementById('f-city');
@@ -3559,7 +3566,7 @@
     function fillCities(keep){
       var gov=document.getElementById('f-gov').value, sel=document.getElementById('f-city');
       if(!gov){ sel.disabled=true; sel.innerHTML='<option value="">اختار المحافظة الأول</option>'; return; }
-      var list=(CITIES[gov]||[]).slice().sort(function(a,b){ return a.localeCompare(b,'ar'); });
+      var list=(CITIES[gov]||[]).filter(function(c){ return AREAS[gov+'|'+c]!=='-'; }).sort(function(a,b){ return a.localeCompare(b,'ar'); });
       sel.disabled=false;
       sel.innerHTML='<option value="">اختار المنطقة</option>'+list.concat([OTHER]).map(function(c){ return '<option value="'+esc(c)+'">'+esc(c)+'</option>'; }).join('');
       if(keep && [].some.call(sel.options,function(o){ return o.value===keep; })) sel.value=keep;
@@ -3573,7 +3580,7 @@
       function all(any){
         var g=gov.value, out=[];
         var govs=Object.keys(CITIES); if(g) govs=any ? [g].concat(govs.filter(function(x){ return x!==g; })) : [g];
-        govs.forEach(function(gg){ (CITIES[gg]||[]).slice().sort(function(a,b){ return a.localeCompare(b,'ar'); }).forEach(function(c){ out.push({c:c, g:gg}); }); });
+        govs.forEach(function(gg){ (CITIES[gg]||[]).filter(function(c){ return AREAS[gg+'|'+c]!=='-'; }).sort(function(a,b){ return a.localeCompare(b,'ar'); }).forEach(function(c){ out.push({c:c, g:gg}); }); });
         out.push({c:OTHER, g:g||''});
         return out;
       }
@@ -3698,6 +3705,7 @@
       L.push('الجهاز: '+deviceInfo());
       L.push((ZSTATE.via==='zone'||ZSTATE.via==='area'||ZSTATE.via==='radius' ? 'الفرع المسؤول: ' : 'أقرب فرع: ')+(nearest ? nearest.b.name.replace(/^فرع\s*/,'')+(nearest.km?' (حوالي '+nearest.km.toFixed(1)+' كم)':'') : 'لم يتحدد')+(ZSTATE.zone?' — زون «'+ZSTATE.zone+'»':ZSTATE.via==='area'?' — حسب المنطقة':''));
       L.push('وقت التوصيل المتوقع: '+etaTxt());
+      if(ZSTATE.warn) L.push('⚠️ *'+ZSTATE.warn+'* — راجع العنوان');
       if(nearest && nearest.km>FAR_KM) L.push('*تنبيه:* العنوان بعيد عن أقرب فرع توصيل (أكتر من '+FAR_KM+' كم) — غالبًا برّه الزون');
       var nItems=cart.length;
       L.push('', '*الأصناف* — '+nItems+(nItems===1?' صنف':nItems===2?' صنفين':nItems<=10?' أصناف':' صنف'), LINE);
@@ -4006,6 +4014,7 @@
         }
         ZONES=Array.isArray(d.zones) ? d.zones.filter(function(z){ return z && Array.isArray(z.poly); }) : [];
         AREAS=(d.areas && typeof d.areas==='object') ? d.areas : {};
+        ZBLOCK=!!(d.delivery && d.delivery.zblock===true);
         try{ applyDz(d.dz); }catch(e){}
         updateZone();
       }catch(e){}
