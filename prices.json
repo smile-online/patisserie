@@ -1,7 +1,7 @@
 {
  "version": 2,
- "rev": 59,
- "updated": "2026-12-08 23:47",
+ "rev": 60,
+ "updated": "2026-12-10 14:35",
  "theme": "default",
  "announce": {
   "on": false,
@@ -1136,7 +1136,9 @@
  "images": {
   "بلاك فورست ميني 18": "uploads/554d5467f5511a98e5ec.jpg",
   "نص فاكهة ونص شيكولاتة نوتيلا": "uploads/dfdc4d39893746d6d103.jpg",
-  "نص فاكهة ونص شيكولاتة اجلاسية": "uploads/afdd40eb55fc947d6d3c.jpg"
+  "نص فاكهة ونص شيكولاتة اجلاسية": "uploads/afdd40eb55fc947d6d3c.jpg",
+  "تورتة المانجو": "uploads/31cd7d8da47291d0d4a5.jpg",
+  "شيكولاتة كرنفال 20": "uploads/4dbc066a1a7643d9181b.jpg"
  },
  "edits": {
   "t": {},
