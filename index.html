@@ -883,13 +883,12 @@
   .od-btn.wa{ background:#25D366; }
 
   /* ---------- install app bar ---------- */
-  .ib{ position:fixed; z-index:85; bottom:20px; right:16px; left:96px; max-width:520px; margin-inline-start:auto; display:flex; align-items:center; gap:12px;
-       background:var(--teal-deep); color:#fff; border-radius:20px; padding:10px 10px 10px 14px; box-shadow:0 16px 40px rgba(1,29,34,.4); animation:odIn .3s ease; }
+  .ib{ position:relative; z-index:60; display:flex; align-items:center; gap:10px; background:linear-gradient(90deg,#c9a24b,#e2c27a); color:var(--teal-deep); padding:9px 12px; box-shadow:0 2px 10px rgba(1,29,34,.18); }
   .ib[hidden]{ display:none; }
-  .ib img{ width:38px; height:auto; flex:none; }
-  .ib div{ flex:1; line-height:1.35; min-width:0; } .ib b{ display:block; font-size:15px; } .ib span{ font-size:12.5px; color:#b9cdca; }
-  .ib .ib-go{ border:none; border-radius:999px; background:var(--gold); color:var(--teal-deep); font-family:'Tajawal'; font-weight:800; padding:9px 16px; cursor:pointer; white-space:nowrap; }
-  .ib .ib-x{ border:none; background:transparent; color:#b9cdca; font-size:18px; cursor:pointer; padding:4px 6px; }
+  .ib img{ width:34px; height:34px; object-fit:contain; flex:none; background:var(--teal-deep); border-radius:10px; padding:4px; }
+  .ib div{ flex:1; line-height:1.3; min-width:0; } .ib b{ display:block; font-size:16px; font-weight:900; } .ib span{ font-size:12.5px; color:#2b4a4c; font-weight:600; }
+  .ib .ib-go{ border:none; border-radius:999px; background:var(--teal-deep); color:#fff; font-family:'Tajawal'; font-weight:800; font-size:15px; padding:9px 18px; cursor:pointer; white-space:nowrap; box-shadow:0 4px 12px rgba(1,29,34,.25); }
+  .ib .ib-x{ border:none; background:transparent; color:var(--teal-deep); font-size:18px; cursor:pointer; padding:4px 6px; opacity:.7; }
   .app-link{ display:inline-flex; align-items:center; gap:6px; margin-top:10px; color:var(--gold-soft); font-weight:700; cursor:pointer; background:none; border:1px solid rgba(255,255,255,.2); border-radius:999px; padding:7px 16px; font-family:'Tajawal'; font-size:14px; }
   .app-link:hover{ background:rgba(255,255,255,.08); }
   @media (display-mode: standalone){ .app-link{ display:none; } .cart-fab{ bottom:calc(22px + env(safe-area-inset-bottom)); } }
@@ -899,7 +898,6 @@
      ========================================================= */
   body.has-cart{ padding-bottom: 92px; }
   body.has-cart .cart-fab{ display:none; }
-  body.has-cart .ib{ bottom: 98px; }
 
   /* sticky cart bar */
   .cartbar{
@@ -4199,7 +4197,7 @@
 
 <div class="ib" id="install-bar" hidden role="region" aria-label="تثبيت التطبيق">
   <img src="icons/emblem-light.png" alt="">
-  <div><b>نزّل تطبيق سمايل</b><span id="ib-txt">اطلب أسرع من الشاشة الرئيسية</span></div>
+  <div><b>📲 ثبّت تطبيق منيو سمايل</b><span id="ib-txt">اطلب أسرع من الشاشة الرئيسية</span></div>
   <button class="ib-go" id="ib-go" type="button">تثبيت</button>
   <button class="ib-x" id="ib-x" type="button" aria-label="إغلاق">✕</button>
 </div>
@@ -4212,9 +4210,21 @@
     var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
     var bar=document.getElementById('install-bar'), go=document.getElementById('ib-go'), txt=document.getElementById('ib-txt');
-    var deferred=null, KEY='smile_ib_dismiss';
-    function dismissed(){ try{ return Date.now() - (+localStorage.getItem(KEY)||0) < 7*864e5; }catch(e){ return false; } }
-    function hideBar(remember){ bar.hidden=true; if(remember){ try{ localStorage.setItem(KEY, Date.now()); }catch(e){} } }
+    var deferred=null, KEY='smile_ib_closed';
+    // شريط التثبيت فوق خالص — موبايل بس، يتقفل للزيارة دي بس، ويختفي لو التطبيق متثبت
+    var mobile=/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent) || ios;
+    function dismissed(){ try{ return sessionStorage.getItem(KEY)==='1'; }catch(e){ return false; } }
+    function hideBar(remember){ bar.hidden=true; if(remember){ try{ sessionStorage.setItem(KEY,'1'); }catch(e){} } }
+    try{ document.body.insertBefore(bar, document.body.firstChild); }catch(e){}
+    if(mobile && !standalone && !dismissed()) bar.hidden=false;
+    function andHelp(){
+      var bg=document.createElement('div'); bg.className='od-bg open';
+      bg.innerHTML='<div class="od-card"><div class="od-check" style="font-size:30px">📲</div><h3>ثبّت تطبيق منيو سمايل</h3>'+
+        '<p>1- دوس <b>⋮</b> فوق في المتصفح</p><p>2- اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b></p><p>3- دوس <b>تثبيت</b> — هتلاقي أيقونة سمايل جنب تطبيقاتك</p>'+
+        '<div class="od-acts"><button class="od-btn">تمام</button></div></div>';
+      document.body.appendChild(bg);
+      bg.addEventListener('click', function(e){ if(e.target===bg || e.target.closest('.od-btn')) bg.remove(); });
+    }
     function iosHelp(){
       var bg=document.createElement('div'); bg.className='od-bg open';
       bg.innerHTML='<div class="od-card"><div class="od-check" style="font-size:30px">📲</div><h3>نزّل تطبيق سمايل</h3>'+
@@ -4225,16 +4235,15 @@
       bg.addEventListener('click', function(e){ if(e.target===bg || e.target.closest('.od-btn')) bg.remove(); });
     }
     function install(){
-      if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){ deferred=null; hideBar(true); }); }
+      if(deferred){ deferred.prompt(); deferred.userChoice.then(function(c){ deferred=null; if(c && c.outcome==='accepted') hideBar(false); }); }
       else if(ios){ iosHelp(); }
-      else { alert('من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».'); }
+      else { andHelp(); }
     }
     window.addEventListener('beforeinstallprompt', function(e){
       e.preventDefault(); deferred=e;
-      if(!standalone && !dismissed()) setTimeout(function(){ bar.hidden=false; }, 4000);
     });
-    window.addEventListener('appinstalled', function(){ hideBar(true); });
-    if(ios && !standalone && !dismissed()){ txt.textContent='أضفه للشاشة الرئيسية في ثانيتين'; go.textContent='إزاي؟'; setTimeout(function(){ bar.hidden=false; }, 6000); }
+    window.addEventListener('appinstalled', function(){ hideBar(false); });
+    if(ios){ txt.textContent='أضفه للشاشة الرئيسية في ثانيتين'; }
     go.addEventListener('click', install);
     document.getElementById('ib-x').addEventListener('click', function(){ hideBar(true); });
     var link=document.getElementById('app-link'); if(link){ if(standalone) link.remove(); else link.addEventListener('click', install); }
