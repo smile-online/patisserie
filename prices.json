@@ -1,7 +1,7 @@
 {
  "version": 2,
- "rev": 63,
- "updated": "2026-12-18 16:25",
+ "rev": 64,
+ "updated": "2026-12-19 12:00",
  "theme": "default",
  "announce": {
   "on": false,
@@ -17,9 +17,9 @@
    "caption": "تورت"
   },
   {
-   "name": "كنافة مانجو",
+   "name": "جلاكسي 20",
    "img": "",
-   "caption": "كنافة"
+   "caption": "التورت"
   },
   {
    "name": "فورسيزون 25*25",
