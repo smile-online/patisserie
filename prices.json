@@ -1,7 +1,7 @@
 {
  "version": 2,
- "rev": 75,
- "updated": "2026-12-20 21:05",
+ "rev": 76,
+ "updated": "2026-12-20 21:10",
  "theme": "default",
  "announce": {
   "on": false,
@@ -1150,7 +1150,8 @@
   "كنافة مانجو": "uploads/a5f504114dc773758cd1.jpg",
   "كنافة كريمة": "uploads/8b66eba5432759b64a56.jpg",
   "كنافة بورمة مكسرات": "uploads/63b26e7b158049bf8bbc.jpg",
-  "بسبوسة فستق": "uploads/a9c1b59390f8a41da62a.jpg"
+  "بسبوسة فستق": "uploads/a9c1b59390f8a41da62a.jpg",
+  "بسبوسة قشطة": "uploads/25e98b5ab247bd1b6576.jpg"
  },
  "covers": {},
  "edits": {
