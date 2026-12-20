@@ -4111,13 +4111,36 @@
     cats.forEach(function(c){
       var sec=document.getElementById(c[0]); if(!sec || !grid) return;
       var n=sec.querySelectorAll('.product-card, .menu-row').length;
-      var b=document.createElement('button'); b.className='cat-tile '+c[2]; b.type='button';
+      var b=document.createElement('button'); b.className='cat-tile '+c[2]; b.type='button'; b.setAttribute('data-sec', c[0]); if(c[2].indexOf('plain')>-1) b.setAttribute('data-plain','1');
       var src=c[2].indexOf('plain')<0 ? imgOf('#'+c[0]+' .product-photo-img') : '';
       if(src) b.style.backgroundImage='url("'+src+'")'; else b.classList.add('plain');
       b.innerHTML='<span class="t"><b>'+c[1]+'</b><small>'+n+' صنف</small></span>';
       b.onclick=function(){ goTo(c[0]); };
       grid.appendChild(b);
     });
+
+    // صور كروت الأقسام: «صورة القسم» من لوحة التحكم، وإلا صورة أول منتج ظاهر (بعد تحميل الصور الجديدة والترتيب)
+    function firstShownImg(id){
+      var sec=document.getElementById(id); if(!sec) return '';
+      var cards=sec.querySelectorAll('.product-card');
+      for(var i=0;i<cards.length;i++){ var c=cards[i]; if(c.style.display==='none' || c.hidden || c.hasAttribute('data-lay-hide') || (c.closest && c.closest('[data-lay-hide]'))) continue;
+        var ims=c.querySelectorAll('.product-photo-img'); for(var j=0;j<ims.length;j++){ if(ims[j].style.display!=='none' && ims[j].src) return ims[j].src; } }
+      return '';
+    }
+    function paintTiles(covers){
+      covers=(covers && typeof covers==='object') ? covers : {};
+      document.querySelectorAll('.cat-tile').forEach(function(t){
+        var id=t.getAttribute('data-sec')||t.getAttribute('data-cat'); if(!id) return;
+        var cv=typeof covers[id]==='string' && /^uploads\/[\w-]+\.(jpe?g|png|webp)$/i.test(covers[id]) ? covers[id] : '';
+        var src=cv || (t.getAttribute('data-plain') ? '' : firstShownImg(id));
+        if(src){ t.style.backgroundImage='url("'+src+'")'; t.classList.remove('plain'); }
+        else if(t.getAttribute('data-plain')){ t.style.backgroundImage=''; t.classList.add('plain'); }
+      });
+      document.querySelectorAll('.film-frame img[data-from]').forEach(function(im){
+        var c=imgOf('.product-card img[alt="'+im.getAttribute('data-from')+'"]'); if(c && im.src!==c) im.src=c;
+      });
+    }
+    document.addEventListener('smile:data', function(e){ try{ paintTiles((e.detail||{}).covers); }catch(x){} });
 
     // film strip: duplicate frames for a seamless loop, click → product
     document.querySelectorAll('.film-frame img[data-from]').forEach(function(im){

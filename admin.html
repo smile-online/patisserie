@@ -742,11 +742,12 @@ function cleanData(input, base) {
   out.zones = cleanZones(input.zones); out.areas = cleanAreas(input.areas); out.dz = cleanDz(input.dz); out.ui = cleanUi(input.ui); out.fx = cleanFx(input.fx); out.closing = cleanClosing(input.closing);
   out.nawaqesSkip = {}; Object.keys(input.nawaqesSkip || {}).forEach(k => { if (sids.includes(k) && input.nawaqesSkip[k] === true) out.nawaqesSkip[k] = true; });
   { const sm = new Map(); out.sections.forEach(s => s.items.forEach(it => sm.set(it.name, s.id))); out.extras.forEach(x => sm.set(x.name, x.sid)); out.layout = cleanLayout(input.layout, new Set(sm.keys()), n => sm.get(n)); }
+  out.covers = {}; { const ids = new Set(allSecs(input).map(x => x.id)); Object.keys(input.covers || {}).forEach(id => { const p = input.covers[id]; if (ids.has(id) && /^uploads\/[\w-]+\.(jpe?g|png|webp)$/i.test(p)) out.covers[id] = p; }); }
   out.images = {}; Object.keys(input.images || {}).forEach(n => { const p = input.images[n]; if ((names.has(n) || seen.has(n)) && /^uploads\/[\w-]+\.(jpe?g|png|webp)$/i.test(p)) out.images[n] = p; });
   return { data: out, err };
 }
 async function commitData(d, message, force) {
-  const out = { version: 2, rev: (orig && orig.rev || 0) + 1, updated: cairoNow(), theme: d.theme || 'default', announce: d.announce || { on: false, text: '', link: '' }, cats: d.cats || [], customThemes: d.customThemes || [], hero: d.hero || [], showcase: d.showcase || null, sections: d.sections, extras: d.extras || [], off: d.off || {}, images: d.images || {}, edits: d.edits || {}, layout: d.layout || {}, relay: d.relay || '', nawaqes: d.nawaqes || {}, nawaqesSkip: d.nawaqesSkip || {}, delivery: d.delivery || dlvDefault(), branches: cleanBranches(d.branches), offers: cleanOffers(d.offers), zones: cleanZones(d.zones), areas: cleanAreas(d.areas), dz: cleanDz(d.dz), ui: cleanUi(d.ui), fx: cleanFx(d.fx), closing: cleanClosing(d.closing) };
+  const out = { version: 2, rev: (orig && orig.rev || 0) + 1, updated: cairoNow(), theme: d.theme || 'default', announce: d.announce || { on: false, text: '', link: '' }, cats: d.cats || [], customThemes: d.customThemes || [], hero: d.hero || [], showcase: d.showcase || null, sections: d.sections, extras: d.extras || [], off: d.off || {}, images: d.images || {}, covers: d.covers || {}, edits: d.edits || {}, layout: d.layout || {}, relay: d.relay || '', nawaqes: d.nawaqes || {}, nawaqesSkip: d.nawaqesSkip || {}, delivery: d.delivery || dlvDefault(), branches: cleanBranches(d.branches), offers: cleanOffers(d.offers), zones: cleanZones(d.zones), areas: cleanAreas(d.areas), dz: cleanDz(d.dz), ui: cleanUi(d.ui), fx: cleanFx(d.fx), closing: cleanClosing(d.closing) };
   let sha = fileSha;
   if (force) { const cur = await gh('/contents/prices.json?ref=' + encodeURIComponent(GH.branch)); if (cur.ok) { sha = cur.j.sha; out.rev = Math.max(out.rev, 1); } }
   const r = await gh('/contents/prices.json', { method: 'PUT', body: { message, content: b64enc(JSON.stringify(out, null, 1)), branch: GH.branch, ...(sha ? { sha } : {}) } });
@@ -856,6 +857,7 @@ function changes() {
     (a || []).forEach(x => { const o = ob.get(x.id); if (!o) out.look.push(label + ' جديد: ' + (x.title || x.name)); else if (JSON.stringify(o) !== JSON.stringify(x)) out.look.push('تعديل ' + label + ': ' + (x.title || x.name)); });
     (b || []).forEach(x => { if (!(a || []).some(y => y.id === x.id)) out.look.push('حذف ' + label + ': ' + (x.title || x.name)); });
   };
+  { const a = draft.covers || {}, b = orig.covers || {}; const ch = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => a[k] !== b[k]); if (ch.length) out.look.push('صورة القسم: ' + ch.map(secTitle).join('، ')); }
   diffList(draft.cats, orig.cats, 'قسم'); diffList(draft.customThemes, orig.customThemes, 'ثيم');
   if (JSON.stringify(draft.hero) !== JSON.stringify(orig.hero)) out.look.push('صور أول الموقع: ' + draft.hero.map(x => x.caption || x.name || 'صورة').join('، '));
   if (JSON.stringify(draft.showcase) !== JSON.stringify(orig.showcase)) out.look.push(draft.showcase.on ? '«' + draft.showcase.title + '»: ' + draft.showcase.items.length + ' منتج' : '«' + draft.showcase.title + '»: مخفي');
@@ -989,6 +991,7 @@ function render() {
   if (route.v === 'sec') {
     const s = allSecs().find(s => s.id === route.sid); if (!s) return go({ v: 'home' });
     renderList(v, vis().filter(p => p.sid === s.id), shortTitle(s.title), s.custom ? ('قسم من عندك · ' + (GROUPS.find(g => g[0] === s.group) || GROUPS[2])[1] + ' · ' + vis().filter(p => p.sid === s.id).length + ' منتج') : '', false, s.custom ? '<b>✦</b>القسم لسه فاضي — ضيف أول منتج فيه.<br><small>القسم مش هيظهر للعملاء غير لما يبقى فيه منتجات.</small><br><br><button class="btn" data-act="add" data-sid="' + esc(s.id) + '">＋ منتج في القسم</button>' : '', s.id);
+    { const acts = $('.page-h .acts', v); if (acts) { acts.insertAdjacentHTML('afterbegin', '<button class="btn ghost" data-cover>🖼 صورة القسم</button>'); $('[data-cover]', v).onclick = () => coverMenu(s); } }
     if (s.custom) {
       const acts = $('.page-h .acts', v);
       if (acts) acts.insertAdjacentHTML('afterbegin', '<button class="btn ghost" data-editsec>✎ تعديل القسم</button><button class="btn danger" data-delsec>🗑 حذف القسم</button>');
@@ -1172,6 +1175,18 @@ function photoMenu(p) {
     if (p.extra) draft.extras[p.xi].img = path; else draft.images[p.name] = path;
     closeModal(); refresh(); toast('الصورة جاهزة — احفظ عشان تظهر على الموقع', 'ok');
   });
+}
+function coverMenu(s) {
+  const cur = (draft.covers || {})[s.id], first = vis().find(p => p.sid === s.id && imgOf(p)), auto = first ? imgOf(first) : '', im = cur ? srcFor(cur) : auto;
+  const m = modal(`<div class="modal-h"><h3>🖼 صورة قسم ${esc(shortTitle(s.title))}</h3><button class="icon-btn" data-x aria-label="إغلاق">✕</button></div>
+    <div class="modal-b">
+      <p class="hint" style="margin:0 0 10px">دي الصورة اللي بتظهر على كارت القسم في «اختار مزاجك» في الرئيسية.${cur ? '' : ' دلوقتي بتاخد صورة أول منتج في القسم' + (first ? ` (<b>${esc(first.name)}</b>)` : '') + ' تلقائي.'}</p>
+      <label class="drop" id="drop">${im ? `<img src="${esc(im)}" alt="">` : ''}<div style="position:relative;background:rgba(255,255,255,.88);padding:12px 18px;border-radius:14px"><b>اسحب صورة هنا أو دوس للاختيار</b>JPG أو PNG — الأحسن صورة عرضها أكبر من طولها</div><input type="file" accept="image/jpeg,image/png,image/webp" id="file"></label>
+    </div>
+    <div class="modal-f">${cur ? '<button class="btn danger" data-reset>رجّعها تلقائي (صورة أول منتج)</button>' : ''}<span class="sp"></span><button class="btn ghost" data-x>إغلاق</button></div>`);
+  $$('[data-x]', m).forEach(b => b.onclick = closeModal);
+  const r = $('[data-reset]', m); if (r) r.onclick = () => { delete draft.covers[s.id]; closeModal(); refresh(); toast('هترجع صورة أول منتج لما تحفظ'); };
+  setupDrop(m, async path => { draft.covers = draft.covers || {}; draft.covers[s.id] = path; closeModal(); refresh(); toast('صورة القسم جاهزة — احفظ عشان تظهر على الموقع', 'ok'); });
 }
 function setupDrop(m, done, keepPng) {
   const drop = $('#drop', m), file = $('#file', m);
@@ -3116,6 +3131,7 @@ function normalize(d) {
   d.hero = Array.isArray(d.hero) && d.hero.length ? d.hero : DEFAULT_HERO.map(x => ({ name: x.name, img: '', caption: x.caption }));
   d.showcase = Object.assign({ on: true, title: 'جديد سمايل', sub: '', items: [] }, d.showcase && typeof d.showcase === 'object' ? d.showcase : defaultShowcase());
   d.cats = Array.isArray(d.cats) ? d.cats : [];
+  d.covers = d.covers && typeof d.covers === 'object' && !Array.isArray(d.covers) ? d.covers : {};
   d.customThemes = Array.isArray(d.customThemes) ? d.customThemes : [];
   d.theme = allThemes(d).some(t => t.id === d.theme) ? d.theme : 'default';
   d.announce = Object.assign({ on: false, text: '', link: '' }, d.announce || {});
