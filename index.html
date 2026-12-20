@@ -4136,6 +4136,13 @@
         if(src){ t.style.backgroundImage='url("'+src+'")'; t.classList.remove('plain'); }
         else if(t.getAttribute('data-plain')){ t.style.backgroundImage=''; t.classList.add('plain'); }
       });
+      // البانر اللي فوق جوه كل قسم: نفس صورة الكارت
+      document.querySelectorAll('.product-section[id] .sec-hero').forEach(function(h){
+        var id=h.closest('.product-section').id, cv=typeof covers[id]==='string' && /^uploads\/[\w-]+\.(jpe?g|png|webp)$/i.test(covers[id]) ? covers[id] : '';
+        var src=cv || firstShownImg(id); if(!src) return;
+        var bg=h.querySelector(':scope > .sec-hero-img'); if(!bg){ bg=document.createElement('div'); bg.className='sec-hero-img'; h.insertBefore(bg, h.firstChild); }
+        bg.style.backgroundImage='url("'+src+'")';
+      });
       document.querySelectorAll('.film-frame img[data-from]').forEach(function(im){
         var c=imgOf('.product-card img[alt="'+im.getAttribute('data-from')+'"]'); if(c && im.src!==c) im.src=c;
       });
