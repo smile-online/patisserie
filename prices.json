@@ -1,7 +1,7 @@
 {
  "version": 2,
- "rev": 91,
- "updated": "2026-12-26 19:52",
+ "rev": 92,
+ "updated": "2026-12-27 00:23",
  "theme": "default",
  "announce": {
   "on": false,
@@ -1167,6 +1167,9 @@
   "مدلعة كراميل": "uploads/24c15e152cee950f99b0.jpg"
  },
  "covers": {},
+ "hide": {
+  "كنافة مانجو": true
+ },
  "edits": {
   "t": {
    "#home/1.0.2|0": {
