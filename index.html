@@ -632,7 +632,7 @@
   .opt-label{ font-size: 14px; color:#5b7370; min-width: 52px; }
   .opt-price{ font-weight:800; color: var(--gold); font-size: 16px; flex:1; white-space:nowrap; }
   .opt-ctl{ flex:none; }
-  .product-card[data-lay-hide], .menu-row[data-lay-hide]{ display:none !important; }
+  .product-card[data-lay-hide], .menu-row[data-lay-hide], .film-frame.lay-hidden{ display:none !important; }
   .opt.g .opt-label{ flex:1; min-width:0; color: var(--teal); font-weight:700; line-height:1.35; font-size:14px; }
   .opt.g .opt-label small{ display:block; color:#5b7370; font-weight:500; font-size:12.5px; }
   .opt.g .opt-price{ flex:none; }
@@ -2777,7 +2777,7 @@
         if(!item){ if(onNeedFlavor) onNeedFlavor(); return; }
         if(a==='book'){ openBooking(item); return; }
         var q=qtyOf(item.key);
-        if((a==='add'||a==='inc') && OFF[item.name+'|'+item.size]){ toast('الصنف ده نفذ حاليًا'); return; }
+        if((a==='add'||a==='inc') && isOffK(item.name+'|'+item.size)){ toast('الصنف ده نفذ حاليًا'); return; }
         if(a==='add'){ setQty(item, 1); toast('✓ اتضاف للسلة: '+item.name+(label(item)?' ('+label(item)+')':'')); bumpFab(); try{ document.dispatchEvent(new CustomEvent('smile:added',{detail:{el:e.target, card:c.card}})); }catch(err){} }
         else if(a==='inc'){ setQty(item, q+1); }
         else if(a==='dec'){ setQty(item, q-1); }
@@ -2883,7 +2883,7 @@
       else{
         var DR={kind:''}; try{ DR=discCalc((document.getElementById('f-phone')||{}).value); }catch(e){}
         box.innerHTML=cart.map(function(i,idx){
-          var bl=BLOCKED[i.key] ? '<div class="cart-item-off">مش متاح دلوقتي في فرع '+esc(BLOCK_BR)+' — شيله عشان تقدر تبعت الطلب <button data-rm="'+idx+'">شيله ✕</button></div>' : '';
+          var bl=BLOCKED[i.key] ? '<div class="cart-item-off">مش متاح دلوقتي'+(BLOCK_BR?' في فرع '+esc(BLOCK_BR):'')+' — شيله عشان تقدر تبعت الطلب <button data-rm="'+idx+'">شيله ✕</button></div>' : '';
           var ofl=(DR.kind==='items' && DR.lines[i.key]) ? DR.lines[i.key] : null;
           return '<div class="cart-item'+(bl?' blocked':'')+'">'+bl+'<div class="cart-item-top"><div><div class="cart-item-name">'+esc(i.name)+(ofl?' <span class="cart-item-offer">🔥 '+esc(ofl.name)+'</span>':'')+'</div>'+
             '<div class="cart-item-size">'+(label(i)?esc(label(i))+' — ':'')+money(i.price)+'</div>'+
@@ -3032,10 +3032,40 @@
         .replace(/[\/،,\-–—_.:|()\[\]"'«»×*]/g,' ').toLowerCase().replace(/\s+/g,' ').trim();
     }
     function normBranch(s){ return normA(s).replace(/^فرع\s*/,'').split(' ').map(function(w){ return w.replace(/^ال(?=..)/,''); }).join(' '); }
+    // ---- التوفر من برنامج النواقص في المنيو نفسه ----
+    // المعطّل في النواقص = نفذت في كل الفروع · الناقص في فرع العميل (لما فرعه يبقى معروف) = نفذت ليه
+    var NOFF={}, AVJ=null, avT=null;
+    function avFresh(j){ return !!(j && j.ok && j.at && Date.now()-Date.parse(j.at) <= 30*60000); }
+    function brOff(j){ var off={}; if(!nearest) return off; var want=normBranch(nearest.b.name);
+      (j.branches||[]).forEach(function(b){ if(normBranch(b.name)===want && b.today) (b.off||[]).forEach(function(n){ off[normA(n)]=1; }); }); return off; }
+    function flavorsOf(n){ var F={}; Object.keys(NMAP).forEach(function(k){ if(k.indexOf(n+'|')!==0) return; var m=/\|f:(.+)$/.exec(k); if(m) F[m[1]]=1; }); return Object.keys(F); }
+    function nawaqesOff(){
+      var prev=JSON.stringify(NOFF); NOFF={};
+      if(avFresh(AVJ)){
+        var dis={}; (AVJ.disabled||[]).forEach(function(n){ dis[normA(n)]=1; });
+        var off=brOff(AVJ), bad=function(m){ m=normA(m); return !!(m && (dis[m] || off[m])); };
+        Object.keys(LIVE).forEach(function(k){
+          var p=k.indexOf('|'), n=k.slice(0,p), sz=k.slice(p+1); if(isSkipItem(n)) return;
+          var fl=flavorsOf(n), hit;
+          if(fl.length) hit=fl.every(function(f){ return bad(mapOf({name:n, size:sz, flavor:f})); });
+          else hit=bad(mapOf({name:n, size:sz}));
+          if(hit) NOFF[k]=1;
+        });
+      }
+      if(JSON.stringify(NOFF)!==prev) applyAvailability();
+    }
+    function loadAvail(){
+      clearTimeout(avT); avT=setTimeout(loadAvail, 120000);
+      if(!RELAY || document.hidden) return;
+      fetch(RELAY+(RELAY.indexOf('?')<0?'?':'&')+'a=avail&t='+Date.now()).then(function(r){ return r.json(); })
+        .then(function(j){ AVJ=j; nawaqesOff(); }).catch(function(){});
+    }
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) loadAvail(); });
+    function isOffK(k){ return !!(OFF[k] || NOFF[k]); }
     // بنسأل السكريبت: إيه الناقص في أقرب فرع؟ (true = فيه أصناف لازم تتشال)
     function checkStock(){
       BLOCKED={}; BLOCK_BR='';
-      if(!RELAY || !nearest || !cart.length) return Promise.resolve(false);
+      if(!RELAY || !cart.length) return Promise.resolve(false);
       var ctrl=window.AbortController?new AbortController():null, to=setTimeout(function(){ if(ctrl) ctrl.abort(); },7000);
       return fetch(RELAY+(RELAY.indexOf('?')<0?'?':'&')+'a=avail&t='+Date.now(), {signal:ctrl?ctrl.signal:undefined})
         .then(function(r){ return r.json(); })
@@ -3043,13 +3073,12 @@
           clearTimeout(to);
           if(!j || !j.ok || !j.at) return false;
           if(Date.now()-Date.parse(j.at) > 30*60000) return false;           // بيانات قديمة: منمنعش حاجة
-          var want=normBranch(nearest.b.name), br=null;
-          (j.branches||[]).forEach(function(b){ if(normBranch(b.name)===want) br=b; });
-          if(!br || !br.today) return false;                                  // الفرع لسه ما رفعش التوافر النهارده
-          var off={}; (br.off||[]).forEach(function(n){ off[normA(n)]=1; });
+          AVJ=j; try{ nawaqesOff(); }catch(e){}
+          var off=brOff(j);                                                   // الفرع لازم يكون رفع التوافر النهارده
+          (j.disabled||[]).forEach(function(n){ off[normA(n)]=1; });         // المعطّل في النواقص: في كل الفروع
           var hit=false;
           cart.forEach(function(i){ if(isSkipItem(i.name)) return; var m=mapOf(i); if(m && off[normA(m)]){ BLOCKED[i.key]=1; hit=true; } });
-          BLOCK_BR=nearest.b.name.replace(/^فرع\s*/,'');
+          BLOCK_BR=nearest ? nearest.b.name.replace(/^فرع\s*/,'') : '';
           return hit;
         })
         .catch(function(){ clearTimeout(to); return false; });
@@ -3533,7 +3562,7 @@
       var gov=document.getElementById('f-gov').value, box=document.getElementById('zone-box');
       var pos=parseLatLng(document.getElementById('f-location').value), city=document.getElementById('f-city').value;
       var Z=zoneCheck(pos, gov, city);
-      ZSTATE=Z; nearest = Z.b ? {b:Z.b, km:Z.km||0} : null; try{ if(typeof dlvRender==='function') dlvRender(); }catch(e){}
+      ZSTATE=Z; nearest = Z.b ? {b:Z.b, km:Z.km||0} : null; try{ if(typeof dlvRender==='function') dlvRender(); }catch(e){} try{ nawaqesOff(); }catch(e){}
       if(pos && nearest && !gov){ document.getElementById('f-gov').value=nearest.b.gov; gov=nearest.b.gov; fillCities(''); saveForm(); }
       if(Z.state==='out'){ box.innerHTML='<div class="zone-out">🚫 منطقتك خارج نطاق التوصيل</div>'; return; }
       var html='';
@@ -3676,7 +3705,7 @@
           Promise.all([waitLoc(), waitFirst(phone), (co0 && co0.once) ? Promise.race([checkCoupon(co0.code, phone), new Promise(function(r){ setTimeout(r,6000); })]) : 0]).then(function(){ updateZone(); var dv=dlvValue(); if(dv && dv.future){ BLOCKED={}; return false; } return checkStock(); }).then(function(hit){
             sb.disabled=!cart.length; setBtnLabel(); render();
             if(hit){
-              err.textContent='⛔ فيه أصناف مش متاحة دلوقتي في أقرب فرع ليك ('+BLOCK_BR+') — شيلها من السلة (معلّمة بالأحمر فوق) وبعدين ابعت الطلب.'; err.style.display='block';
+              err.textContent='⛔ فيه أصناف مش متاحة دلوقتي'+(BLOCK_BR?' في أقرب فرع ليك ('+BLOCK_BR+')':'')+' — شيلها من السلة (معلّمة بالأحمر فوق) وبعدين ابعت الطلب.'; err.style.display='block';
               var f=document.querySelector('.cart-item.blocked'); if(f) f.scrollIntoView({block:'center',behavior:'smooth'});
               return;
             }
@@ -3920,7 +3949,7 @@
     // ---- availability (نفذت الكمية) ----
     function applyAvailability(){
       document.querySelectorAll('[data-pkey]').forEach(function(el){
-        var off=!!OFF[el.getAttribute('data-pkey')], row=el.closest('.opt, .menu-row');
+        var off=isOffK(el.getAttribute('data-pkey')), row=el.closest('.opt, .menu-row');
         if(row) row.classList.toggle('is-off', off);
       });
       document.querySelectorAll('.product-card').forEach(function(c){
@@ -3930,10 +3959,11 @@
       });
       document.querySelectorAll('.film-frame[data-name]').forEach(function(f){
         var n=f.getAttribute('data-name'), keys=Object.keys(LIVE).filter(function(k){ return k.indexOf(n+'|')===0; });
-        f.classList.toggle('sold-out', keys.length>0 && keys.every(function(k){ return OFF[k]; }));
+        f.classList.toggle('sold-out', keys.length>0 && keys.every(function(k){ return isOffK(k); }));
+        f.classList.toggle('lay-hidden', !!HIDDEN[n]);
       });
       var before=cart.length;
-      cart=cart.filter(function(i){ return !OFF[i.name+'|'+i.size]; });
+      cart=cart.filter(function(i){ return !isOffK(i.name+'|'+i.size); });
       if(cart.length<before){ save(CART_KEY, cart); toast('شلنا من السلة أصناف نفذت حاليًا'); }
     }
 
@@ -4041,9 +4071,11 @@
       Object.keys(d.off||{}).forEach(function(k){ if(d.off[k]) OFF[k]=true; });
       var imgs=d.images||{};
       Object.keys(imgs).forEach(function(n){ setProductImage(n, imgs[n]); });
-      applyLayout(d.layout);
+      var LH=Object.assign({}, d.layout||{}); LH.hidden=Object.assign({}, (d.layout||{}).hidden||{}, (d.hide && typeof d.hide==='object') ? d.hide : {}); // «🙈 مخفي» من اللوحة
+      applyLayout(LH);
       Object.keys(LIVE).forEach(function(k){ if(HIDDEN[k.slice(0, k.indexOf('|'))]) OFF[k]=true; });
       applyLivePrices(); applyAvailability(); render();
+      try{ nawaqesOff(); }catch(e){} loadAvail();
       try{ document.dispatchEvent(new CustomEvent('smile:data', {detail:d})); }catch(e){}
     }
     var lastFetch=0;
@@ -4061,7 +4093,7 @@
 
     window.SmileCart={
       items:function(){ return cart; }, total:total, money:money, esc:esc, open:function(){ openCart(); }, close:function(){ closeCart(); },
-      refresh:refreshPrices, priceOf:priceOf, isOff:function(k){ return !!OFF[k]; },
+      refresh:refreshPrices, priceOf:priceOf, isOff:function(k){ return isOffK(k); },
       baseOf:function(k){ var el=document.querySelector('[data-pkey="'+(window.CSS&&CSS.escape?CSS.escape(k):k)+'"]'); return el ? +el.getAttribute('data-base') : null; },
       addCustom:function(it){
         if(!it || !it.key || !it.name || !(+it.price>0)) return false;

@@ -123,6 +123,9 @@ button{ cursor:pointer; }
 .pimg{ position:relative; aspect-ratio:16/10; background:var(--paper); overflow:hidden; }
 .pimg img{ width:100%; height:100%; object-fit:cover; display:block; transition:filter .25s, transform .4s; }
 .pimg .ph{ position:absolute; inset:0; display:grid; place-items:center; color:var(--gold); font-family:'Aref Ruqaa'; font-size:40px; }
+.hide-btn{ white-space:nowrap; flex:none; border:1px solid var(--line,#e5e0d4); background:#fff; border-radius:999px; padding:5px 10px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; color:var(--teal,#014450); }
+.hide-btn.on{ background:#5b5b5b; color:#fff; border-color:#5b5b5b; }
+.pcard.hid{ opacity:.6; } .pcard.hid .ptitle h3::after{ content:' · مخفي'; color:#8a8a8a; font-size:13px; font-weight:700; }
 .pcard.off .pimg img{ filter:grayscale(.9) brightness(.85); }
 .pcard.off .pimg::after{ content:'نفذت الكمية'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-6deg); background:rgba(1,43,50,.88); color:var(--gold); border:2px solid var(--gold); font-weight:900; padding:6px 18px; border-radius:999px; font-size:15px; }
 .pimg .tags{ position:absolute; top:10px; right:10px; display:flex; gap:6px; z-index:2; }
@@ -742,12 +745,13 @@ function cleanData(input, base) {
   out.zones = cleanZones(input.zones); out.areas = cleanAreas(input.areas); out.dz = cleanDz(input.dz); out.ui = cleanUi(input.ui); out.fx = cleanFx(input.fx); out.closing = cleanClosing(input.closing);
   out.nawaqesSkip = {}; Object.keys(input.nawaqesSkip || {}).forEach(k => { if (sids.includes(k) && input.nawaqesSkip[k] === true) out.nawaqesSkip[k] = true; });
   { const sm = new Map(); out.sections.forEach(s => s.items.forEach(it => sm.set(it.name, s.id))); out.extras.forEach(x => sm.set(x.name, x.sid)); out.layout = cleanLayout(input.layout, new Set(sm.keys()), n => sm.get(n)); }
+  out.hide = {}; Object.keys(input.hide || {}).slice(0, 600).forEach(n => { if (input.hide[n] === true && typeof n === 'string' && n.length <= 120) out.hide[n] = true; });
   out.covers = {}; { const ids = new Set(allSecs(input).map(x => x.id)); Object.keys(input.covers || {}).forEach(id => { const p = input.covers[id]; if (ids.has(id) && /^uploads\/[\w-]+\.(jpe?g|png|webp)$/i.test(p)) out.covers[id] = p; }); }
   out.images = {}; Object.keys(input.images || {}).forEach(n => { const p = input.images[n]; if ((names.has(n) || seen.has(n)) && /^uploads\/[\w-]+\.(jpe?g|png|webp)$/i.test(p)) out.images[n] = p; });
   return { data: out, err };
 }
 async function commitData(d, message, force) {
-  const out = { version: 2, rev: (orig && orig.rev || 0) + 1, updated: cairoNow(), theme: d.theme || 'default', announce: d.announce || { on: false, text: '', link: '' }, cats: d.cats || [], customThemes: d.customThemes || [], hero: d.hero || [], showcase: d.showcase || null, sections: d.sections, extras: d.extras || [], off: d.off || {}, images: d.images || {}, covers: d.covers || {}, edits: d.edits || {}, layout: d.layout || {}, relay: d.relay || '', nawaqes: d.nawaqes || {}, nawaqesSkip: d.nawaqesSkip || {}, delivery: d.delivery || dlvDefault(), branches: cleanBranches(d.branches), offers: cleanOffers(d.offers), zones: cleanZones(d.zones), areas: cleanAreas(d.areas), dz: cleanDz(d.dz), ui: cleanUi(d.ui), fx: cleanFx(d.fx), closing: cleanClosing(d.closing) };
+  const out = { version: 2, rev: (orig && orig.rev || 0) + 1, updated: cairoNow(), theme: d.theme || 'default', announce: d.announce || { on: false, text: '', link: '' }, cats: d.cats || [], customThemes: d.customThemes || [], hero: d.hero || [], showcase: d.showcase || null, sections: d.sections, extras: d.extras || [], off: d.off || {}, images: d.images || {}, covers: d.covers || {}, hide: d.hide || {}, edits: d.edits || {}, layout: d.layout || {}, relay: d.relay || '', nawaqes: d.nawaqes || {}, nawaqesSkip: d.nawaqesSkip || {}, delivery: d.delivery || dlvDefault(), branches: cleanBranches(d.branches), offers: cleanOffers(d.offers), zones: cleanZones(d.zones), areas: cleanAreas(d.areas), dz: cleanDz(d.dz), ui: cleanUi(d.ui), fx: cleanFx(d.fx), closing: cleanClosing(d.closing) };
   let sha = fileSha;
   if (force) { const cur = await gh('/contents/prices.json?ref=' + encodeURIComponent(GH.branch)); if (cur.ok) { sha = cur.j.sha; out.rev = Math.max(out.rev, 1); } }
   const r = await gh('/contents/prices.json', { method: 'PUT', body: { message, content: b64enc(JSON.stringify(out, null, 1)), branch: GH.branch, ...(sha ? { sha } : {}) } });
@@ -858,6 +862,7 @@ function changes() {
     (b || []).forEach(x => { if (!(a || []).some(y => y.id === x.id)) out.look.push('حذف ' + label + ': ' + (x.title || x.name)); });
   };
   { const a = draft.covers || {}, b = orig.covers || {}; const ch = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => a[k] !== b[k]); if (ch.length) out.look.push('صورة القسم: ' + ch.map(secTitle).join('، ')); }
+  { const a = draft.hide || {}, b = orig.hide || {}; Object.keys(a).filter(n => a[n] && !b[n]).forEach(n => out.look.push('🙈 إخفاء من الموقع: ' + n)); Object.keys(b).filter(n => b[n] && !a[n]).forEach(n => out.look.push('👁 إظهار على الموقع: ' + n)); }
   diffList(draft.cats, orig.cats, 'قسم'); diffList(draft.customThemes, orig.customThemes, 'ثيم');
   if (JSON.stringify(draft.hero) !== JSON.stringify(orig.hero)) out.look.push('صور أول الموقع: ' + draft.hero.map(x => x.caption || x.name || 'صورة').join('، '));
   if (JSON.stringify(draft.showcase) !== JSON.stringify(orig.showcase)) out.look.push(draft.showcase.on ? '«' + draft.showcase.title + '»: ' + draft.showcase.items.length + ' منتج' : '«' + draft.showcase.title + '»: مخفي');
@@ -1080,7 +1085,8 @@ function cardHtml(p, showSec) {
       ${ch ? `<span class="was">كان ${money(o)} ← ${val > o ? '<span class="up">▲ ' + money(val - o) + '</span>' : '<span class="down">▼ ' + money(o - val) + '</span>'}</span>` : ''}
     </div>`;
   }).join('');
-  return `<article class="pcard ${off ? 'off' : ''} ${productDirty(p) ? 'dirty' : ''}" data-key="${esc(p.key)}">
+  const hid = !!(draft.hide || {})[p.name];
+  return `<article class="pcard ${off ? 'off' : ''} ${hid ? 'hid' : ''} ${productDirty(p) ? 'dirty' : ''}" data-key="${esc(p.key)}">
     <div class="pimg">${im ? `<img src="${esc(im)}" alt="" loading="lazy">` : '<span class="ph">س</span>'}
       <span class="tags">${isNew ? '<span class="tag new">جديد</span>' : p.extra ? (p.replaces ? '<span class="tag ch">معدّل</span>' : '<span class="tag new">مضاف</span>') : ''}${changedPrice ? '<span class="tag ch">سعر جديد</span>' : ''}</span>
       <button type="button" class="photo-btn" data-photo>📷 تغيير الصورة</button></div>
@@ -1090,6 +1096,7 @@ function cardHtml(p, showSec) {
       <div class="sizes">${rows}</div>
       <div class="pfoot">
         <button type="button" class="sw ${off ? 'is-off' : ''}" data-off role="switch" aria-checked="${!off}"><i></i>${off ? 'نفذت الكمية' : 'متاح للطلب'}</button>
+        <button type="button" class="hide-btn ${hid ? 'on' : ''}" data-hide title="${hid ? 'المنتج مخفي عن العملاء — دوس عشان يظهر' : 'إخفاء المنتج عن العملاء من غير ما يتمسح'}">${hid ? '🙈 مخفي' : '👁 ظاهر'}</button>
         <span class="sp"></span>
         <button class="icon-btn" data-edit title="تعديل الاسم والمقاسات والنكهات">✎</button><button class="icon-btn del" data-del title="حذف من الموقع">🗑</button>
       </div>
@@ -1126,6 +1133,12 @@ function bindCards(root, only) {
       }));
       const zs = $('[data-zoff]', row);
       if (zs) zs.addEventListener('click', () => { const p = findP(key), k = p.sizes[i].k; toggleOff([k]); refresh(false); updateCard(card); });
+    });
+    $('[data-hide]', card).addEventListener('click', () => {
+      const p = findP(key); draft.hide = draft.hide || {};
+      if (draft.hide[p.name]) { delete draft.hide[p.name]; toast(`${p.name} هيظهر للعملاء بعد الحفظ`); }
+      else { draft.hide[p.name] = true; toast(`${p.name} هيتخبّى عن العملاء بعد الحفظ`); }
+      refresh(false); updateCard(card);
     });
     $('[data-off]', card).addEventListener('click', () => {
       const p = findP(key), off = productOff(p);
@@ -3132,6 +3145,7 @@ function normalize(d) {
   d.showcase = Object.assign({ on: true, title: 'جديد سمايل', sub: '', items: [] }, d.showcase && typeof d.showcase === 'object' ? d.showcase : defaultShowcase());
   d.cats = Array.isArray(d.cats) ? d.cats : [];
   d.covers = d.covers && typeof d.covers === 'object' && !Array.isArray(d.covers) ? d.covers : {};
+  d.hide = d.hide && typeof d.hide === 'object' && !Array.isArray(d.hide) ? d.hide : {};
   d.customThemes = Array.isArray(d.customThemes) ? d.customThemes : [];
   d.theme = allThemes(d).some(t => t.id === d.theme) ? d.theme : 'default';
   d.announce = Object.assign({ on: false, text: '', link: '' }, d.announce || {});
