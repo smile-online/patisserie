@@ -1,7 +1,7 @@
 {
  "version": 2,
- "rev": 93,
- "updated": "2026-12-27 00:23",
+ "rev": 94,
+ "updated": "2026-12-27 00:32",
  "theme": "default",
  "announce": {
   "on": false,
@@ -1129,6 +1129,24 @@
    "replaces": "سيخ جلاش كريمة ومكسرات",
    "img": "",
    "added": "2026-11-24"
+  },
+  {
+   "id": "dm75kvi9tk8e",
+   "sid": "products-gato",
+   "name": "جاتوة اسبشيال كواترو",
+   "sizes": [
+    {
+     "size": "",
+     "price": 35
+    }
+   ],
+   "flavors": [
+    "فاكهة",
+    "نوتيلا"
+   ],
+   "replaces": "",
+   "img": "uploads/a71398c60cbc43bf55b0.jpg",
+   "added": "2026-12-26"
   }
  ],
  "off": {
