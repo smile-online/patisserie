@@ -1,7 +1,7 @@
 {
  "version": 2,
- "rev": 96,
- "updated": "2026-12-27 00:33",
+ "rev": 97,
+ "updated": "2026-12-27 19:26",
  "theme": "default",
  "announce": {
   "on": false,
@@ -1049,7 +1049,7 @@
    ],
    "flavors": [],
    "replaces": "",
-   "img": "uploads/78bd0df685dfe1c8c869.jpg",
+   "img": "uploads/e7938a1acde80acd5974.jpg",
    "added": "2026-10-24"
   },
   {
