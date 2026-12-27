@@ -1,7 +1,7 @@
 {
  "version": 2,
- "rev": 97,
- "updated": "2026-12-27 19:26",
+ "rev": 98,
+ "updated": "2026-12-27 21:20",
  "theme": "default",
  "announce": {
   "on": false,
@@ -1188,7 +1188,8 @@
  "covers": {},
  "hide": {
   "كنافة مانجو": true,
-  "كب مانجو": true
+  "كب مانجو": true,
+  "بسمولة": true
  },
  "edits": {
   "t": {
