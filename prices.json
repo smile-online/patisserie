@@ -1,7 +1,7 @@
 {
  "version": 2,
- "rev": 99,
- "updated": "2026-12-29 01:19",
+ "rev": 100,
+ "updated": "2026-12-30 17:02",
  "theme": "newyear",
  "announce": {
   "on": false,
@@ -1128,7 +1128,7 @@
    ],
    "flavors": [],
    "replaces": "سيخ جلاش كريمة ومكسرات",
-   "img": "",
+   "img": "uploads/4b9416b87fd4aa58fa74.jpg",
    "added": "2026-11-24"
   },
   {
@@ -1179,11 +1179,16 @@
   "رموش الست": "uploads/8db2bcf9414f6c3c45bb.jpg",
   "حبيبة مكسرات": "uploads/b609986a5f5615480fdc.jpg",
   "شكلمة": "uploads/a0dbf05fe3413fc6dc3b.jpg",
-  "جلاش كريمة": "uploads/565bcb0381bfd4549e46.jpg",
+  "جلاش كريمة": "uploads/6b098637a7c7e48e911e.jpg",
   "رواني كريمة": "uploads/a544049beba8f05f4ace.jpg",
   "لينزا": "uploads/5158006f2f5a0c397211.jpg",
   "عزيزية": "uploads/26b94c8998b511329a05.jpg",
-  "مدلعة كراميل": "uploads/24c15e152cee950f99b0.jpg"
+  "مدلعة كراميل": "uploads/24c15e152cee950f99b0.jpg",
+  "بقلاوة سيخ شيكولاتة": "uploads/020fb3a8648d422ceb36.jpg",
+  "كل واشكر": "uploads/229b4cc83a3301fce0f1.jpg",
+  "جلاش وربات مكسرات": "uploads/23708c8f5dc81225d0ac.jpg",
+  "جلاش سادة حجاب": "uploads/77b38497c0dbb3e719a4.jpg",
+  "آسيا مكسرات": "uploads/ecd7afd1fa1da6286715.jpg"
  },
  "covers": {},
  "hide": {
