@@ -1,7 +1,7 @@
 {
  "version": 2,
- "rev": 102,
- "updated": "2026-12-30 21:59",
+ "rev": 103,
+ "updated": "2026-12-30 22:02",
  "theme": "newyear",
  "announce": {
   "on": false,
@@ -1195,8 +1195,8 @@
   "كنافة بورمة مكسرات": "uploads/63b26e7b158049bf8bbc.jpg",
   "بسبوسة فستق": "uploads/39a2e4da71f23efd519c.jpg",
   "بسبوسة قشطة": "uploads/031cf88a9bdf014c75bb.jpg",
-  "بلح الشام": "uploads/a98d5c4cd67c6ffda15d.jpg",
-  "صوابع زينب": "uploads/fb8cb39b36343448151c.jpg",
+  "بلح الشام": "uploads/cbc7f49faf1b3d240030.jpg",
+  "صوابع زينب": "uploads/cb9de029938aa69d9999.jpg",
   "مشبك": "uploads/7486f21bd19de74c8248.jpg",
   "زلابيا": "uploads/49ed45ae452d1c58361d.jpg",
   "رموش الست": "uploads/8db2bcf9414f6c3c45bb.jpg",
@@ -1215,7 +1215,8 @@
   "بسبوسة سادة": "uploads/ecf775cd64c9042bd0fb.jpg",
   "بسبوسة شيكولاتة": "uploads/76123093474bf6a74ef4.jpg",
   "بسبوسة بستاشيو": "uploads/11e1625e9c39744ceab4.jpg",
-  "بسبوسة تركي": "uploads/19087c62bbe59bbcc1d0.jpg"
+  "بسبوسة تركي": "uploads/19087c62bbe59bbcc1d0.jpg",
+  "بلح الشام كريمة": "uploads/5c730fda090faa7dbece.jpg"
  },
  "covers": {},
  "hide": {
