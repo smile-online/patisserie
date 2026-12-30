@@ -1,7 +1,7 @@
 {
  "version": 2,
- "rev": 101,
- "updated": "2026-12-30 21:56",
+ "rev": 102,
+ "updated": "2026-12-30 21:59",
  "theme": "newyear",
  "announce": {
   "on": false,
@@ -1148,6 +1148,29 @@
    "replaces": "",
    "img": "uploads/a71398c60cbc43bf55b0.jpg",
    "added": "2026-12-26"
+  },
+  {
+   "id": "tccsz4v53voh",
+   "sid": "products-basbousa",
+   "name": "بسبوسة براونيز",
+   "sizes": [
+    {
+     "size": "كيلو",
+     "price": 230
+    },
+    {
+     "size": "نص ك",
+     "price": 115
+    },
+    {
+     "size": "ربع ك",
+     "price": 60
+    }
+   ],
+   "flavors": [],
+   "replaces": "",
+   "img": "uploads/641cfc30fe6c0fe4885d.jpg",
+   "added": "2026-12-30"
   }
  ],
  "off": {
@@ -1191,7 +1214,8 @@
   "آسيا مكسرات": "uploads/ecd7afd1fa1da6286715.jpg",
   "بسبوسة سادة": "uploads/ecf775cd64c9042bd0fb.jpg",
   "بسبوسة شيكولاتة": "uploads/76123093474bf6a74ef4.jpg",
-  "بسبوسة بستاشيو": "uploads/11e1625e9c39744ceab4.jpg"
+  "بسبوسة بستاشيو": "uploads/11e1625e9c39744ceab4.jpg",
+  "بسبوسة تركي": "uploads/19087c62bbe59bbcc1d0.jpg"
  },
  "covers": {},
  "hide": {
