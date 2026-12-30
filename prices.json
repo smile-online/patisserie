@@ -1,7 +1,7 @@
 {
  "version": 2,
- "rev": 105,
- "updated": "2026-12-30 22:06",
+ "rev": 106,
+ "updated": "2026-12-30 22:08",
  "theme": "newyear",
  "announce": {
   "on": false,
@@ -1200,10 +1200,10 @@
   "حبيبة مكسرات": "uploads/b609986a5f5615480fdc.jpg",
   "شكلمة": "uploads/a0dbf05fe3413fc6dc3b.jpg",
   "جلاش كريمة": "uploads/6b098637a7c7e48e911e.jpg",
-  "رواني كريمة": "uploads/a544049beba8f05f4ace.jpg",
-  "لينزا": "uploads/5158006f2f5a0c397211.jpg",
-  "عزيزية": "uploads/26b94c8998b511329a05.jpg",
-  "مدلعة كراميل": "uploads/24c15e152cee950f99b0.jpg",
+  "رواني كريمة": "uploads/bc644a4ac67857724099.jpg",
+  "لينزا": "uploads/7c25191e6b5acac4664d.jpg",
+  "عزيزية": "uploads/80c5080cec41bb1acb32.jpg",
+  "مدلعة كراميل": "uploads/c217dfcd98daf184dddd.jpg",
   "بقلاوة سيخ شيكولاتة": "uploads/020fb3a8648d422ceb36.jpg",
   "كل واشكر": "uploads/229b4cc83a3301fce0f1.jpg",
   "جلاش وربات مكسرات": "uploads/23708c8f5dc81225d0ac.jpg",
@@ -1214,7 +1214,8 @@
   "بسبوسة بستاشيو": "uploads/11e1625e9c39744ceab4.jpg",
   "بسبوسة تركي": "uploads/19087c62bbe59bbcc1d0.jpg",
   "بلح الشام كريمة": "uploads/5c730fda090faa7dbece.jpg",
-  "كنافة أساور": "uploads/3a7bcc2643aeacd6ba00.jpg"
+  "كنافة أساور": "uploads/3a7bcc2643aeacd6ba00.jpg",
+  "هريسة": "uploads/d3befe26ff4c0babbb97.jpg"
  },
  "covers": {},
  "hide": {
