@@ -1,7 +1,7 @@
 {
  "version": 2,
- "rev": 104,
- "updated": "2026-12-30 22:04",
+ "rev": 105,
+ "updated": "2026-12-30 22:06",
  "theme": "newyear",
  "announce": {
   "on": false,
@@ -1185,11 +1185,11 @@
   "نص فاكهة ونص شيكولاتة اجلاسية": "uploads/afdd40eb55fc947d6d3c.jpg",
   "تورتة المانجو": "uploads/31cd7d8da47291d0d4a5.jpg",
   "شيكولاتة كرنفال 20": "uploads/4dbc066a1a7643d9181b.jpg",
-  "كنافة مكسرات": "uploads/c3ccd904f24d4f72691f.jpg",
-  "كنافة سادة": "uploads/91669c1c319eea28a400.jpg",
-  "كنافة مانجو": "uploads/a5f504114dc773758cd1.jpg",
-  "كنافة كريمة": "uploads/8b66eba5432759b64a56.jpg",
-  "كنافة بورمة مكسرات": "uploads/63b26e7b158049bf8bbc.jpg",
+  "كنافة مكسرات": "uploads/4b828b7b40e4642f6e71.jpg",
+  "كنافة سادة": "uploads/8f991635308ecb116cf8.jpg",
+  "كنافة مانجو": "uploads/193680ced6f39dd5bdb6.jpg",
+  "كنافة كريمة": "uploads/4779e875d63904059b55.jpg",
+  "كنافة بورمة مكسرات": "uploads/25a4d1b77b8c635112e2.jpg",
   "بسبوسة فستق": "uploads/39a2e4da71f23efd519c.jpg",
   "بسبوسة قشطة": "uploads/031cf88a9bdf014c75bb.jpg",
   "بلح الشام": "uploads/cbc7f49faf1b3d240030.jpg",
@@ -1213,7 +1213,8 @@
   "بسبوسة شيكولاتة": "uploads/76123093474bf6a74ef4.jpg",
   "بسبوسة بستاشيو": "uploads/11e1625e9c39744ceab4.jpg",
   "بسبوسة تركي": "uploads/19087c62bbe59bbcc1d0.jpg",
-  "بلح الشام كريمة": "uploads/5c730fda090faa7dbece.jpg"
+  "بلح الشام كريمة": "uploads/5c730fda090faa7dbece.jpg",
+  "كنافة أساور": "uploads/3a7bcc2643aeacd6ba00.jpg"
  },
  "covers": {},
  "hide": {
