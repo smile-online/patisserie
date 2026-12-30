@@ -1,7 +1,7 @@
 {
  "version": 2,
- "rev": 100,
- "updated": "2026-12-30 17:02",
+ "rev": 101,
+ "updated": "2026-12-30 21:56",
  "theme": "newyear",
  "announce": {
   "on": false,
@@ -1090,7 +1090,7 @@
    ],
    "flavors": [],
    "replaces": "",
-   "img": "uploads/e65a46d49ff0b5150ef0.jpg",
+   "img": "uploads/a182fe4feb759a154ccf.jpg",
    "added": "2026-11-12"
   },
   {
@@ -1170,8 +1170,8 @@
   "كنافة مانجو": "uploads/a5f504114dc773758cd1.jpg",
   "كنافة كريمة": "uploads/8b66eba5432759b64a56.jpg",
   "كنافة بورمة مكسرات": "uploads/63b26e7b158049bf8bbc.jpg",
-  "بسبوسة فستق": "uploads/a9c1b59390f8a41da62a.jpg",
-  "بسبوسة قشطة": "uploads/25e98b5ab247bd1b6576.jpg",
+  "بسبوسة فستق": "uploads/39a2e4da71f23efd519c.jpg",
+  "بسبوسة قشطة": "uploads/031cf88a9bdf014c75bb.jpg",
   "بلح الشام": "uploads/a98d5c4cd67c6ffda15d.jpg",
   "صوابع زينب": "uploads/fb8cb39b36343448151c.jpg",
   "مشبك": "uploads/7486f21bd19de74c8248.jpg",
@@ -1188,7 +1188,10 @@
   "كل واشكر": "uploads/229b4cc83a3301fce0f1.jpg",
   "جلاش وربات مكسرات": "uploads/23708c8f5dc81225d0ac.jpg",
   "جلاش سادة حجاب": "uploads/77b38497c0dbb3e719a4.jpg",
-  "آسيا مكسرات": "uploads/ecd7afd1fa1da6286715.jpg"
+  "آسيا مكسرات": "uploads/ecd7afd1fa1da6286715.jpg",
+  "بسبوسة سادة": "uploads/ecf775cd64c9042bd0fb.jpg",
+  "بسبوسة شيكولاتة": "uploads/76123093474bf6a74ef4.jpg",
+  "بسبوسة بستاشيو": "uploads/11e1625e9c39744ceab4.jpg"
  },
  "covers": {},
  "hide": {
