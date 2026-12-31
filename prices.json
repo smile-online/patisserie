@@ -1,7 +1,7 @@
 {
  "version": 2,
- "rev": 108,
- "updated": "2026-12-31 19:13",
+ "rev": 109,
+ "updated": "2026-12-31 19:16",
  "theme": "newyear",
  "announce": {
   "on": false,
@@ -1196,8 +1196,8 @@
   "مشبك": "uploads/7486f21bd19de74c8248.jpg",
   "زلابيا": "uploads/49ed45ae452d1c58361d.jpg",
   "رموش الست": "uploads/f2b1249f89fee005d1b7.jpg",
-  "حبيبة مكسرات": "uploads/b609986a5f5615480fdc.jpg",
-  "شكلمة": "uploads/a0dbf05fe3413fc6dc3b.jpg",
+  "حبيبة مكسرات": "uploads/6ef07edbe1350084a84c.jpg",
+  "شكلمة": "uploads/37bf7194b65cdfc02aeb.jpg",
   "جلاش كريمة": "uploads/6b098637a7c7e48e911e.jpg",
   "رواني كريمة": "uploads/bc644a4ac67857724099.jpg",
   "لينزا": "uploads/7c25191e6b5acac4664d.jpg",
@@ -1214,7 +1214,10 @@
   "بسبوسة تركي": "uploads/19087c62bbe59bbcc1d0.jpg",
   "بلح الشام كريمة": "uploads/5c730fda090faa7dbece.jpg",
   "كنافة أساور": "uploads/3a7bcc2643aeacd6ba00.jpg",
-  "هريسة": "uploads/d3befe26ff4c0babbb97.jpg"
+  "هريسة": "uploads/d3befe26ff4c0babbb97.jpg",
+  "مشكل سادة": "uploads/c2852ea192876aed80ee.jpg",
+  "مشكل كريمات": "uploads/2ab412f6f27c549fff8d.jpg",
+  "مشكل مكسرات": "uploads/a96f8e534e02dab5959b.jpg"
  },
  "covers": {},
  "hide": {
