@@ -1,7 +1,7 @@
 {
  "version": 2,
- "rev": 111,
- "updated": "2027-01-01 00:46",
+ "rev": 112,
+ "updated": "2027-01-01 01:43",
  "theme": "newyear",
  "announce": {
   "on": false,
@@ -1193,6 +1193,21 @@
    "flavors": [],
    "replaces": "سويسرول شيكولاتة",
    "img": "uploads/c655cb6fb9fac4cdda08.jpg",
+   "added": "2026-12-31"
+  },
+  {
+   "id": "qdqu9flgl126",
+   "sid": "products-gato",
+   "name": "ترايفل",
+   "sizes": [
+    {
+     "size": "",
+     "price": 25
+    }
+   ],
+   "flavors": [],
+   "replaces": "",
+   "img": "uploads/54f5846f9a95e6fb9c9c.jpg",
    "added": "2026-12-31"
   }
  ],
